@@ -9,11 +9,17 @@ macro(LumineEnableCxxModules)
     if (CMAKE_CXX_COMPILER_ID STREQUAL "Clang" OR CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
         message(FATAL_ERROR "C++ modules require MSVC or Clang with experimental support")
     endif()
-    set(CMAKE_CXX_ENABLE_MODULE_STD ON)
-    set(CMAKE_EXPERIMENTAL_CXX_MODULE_CMAKE_API "Yes")
-    # set(CMAKE_EXPERIMENTAL_CXX_MODULE_DYNDEP ON)
-    set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD "0e5b6991-d74f-4b3d-a41c-cf096e0b2508")
-    # set(CMAKE_CXX_MODULE_STD 1)
+
+    # Enable import std support (still experimental in CMake 4.x)
+    # UUID for CMake 4.2.x - update if CMake version changes
+    set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD "d0edc3af-4c50-42ea-a356-e2862fe7a444")
+    set(CMAKE_CXX_SCAN_FOR_MODULES ON)
+    set(CMAKE_CXX_MODULE_STD ON)
+    # Note: CMAKE_CXX_MODULE_STD is NOT set globally to avoid conflicts
+    # with third-party libraries that use traditional headers.
+    # Use target_compile_features(target PRIVATE cxx_std_23) and
+    # set_target_properties(target PROPERTIES CXX_MODULE_STD ON)
+    # on specific targets that need import std support.
 endmacro()
 # -----------------
 

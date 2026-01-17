@@ -20,7 +20,6 @@
         "strategy": "external"
       },
       "cacheVariables": {
-        "CMAKE_EXPERIMENTAL_CXX_MODULE_CMAKE_API": "Yes",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
         "CMAKE_C_STANDARD": "17",
         "CMAKE_C_STANDARD_REQUIRED": true,
@@ -111,25 +110,25 @@
       "name": "dx12_win64_release",
       "configurePreset": "cfg_dx12_win64_release",
       "configuration": "Release",
-      "jobs": 0
+      "jobs": 1
     },
     {
       "name": "dx12_win64_debug",
       "configurePreset": "cfg_dx12_win64_debug",
       "configuration": "Debug",
-      "jobs": 0
+      "jobs": 1
     },
     {
       "name": "vulkan_win64_release",
       "configurePreset": "cfg_vulkan_win64_release",
       "configuration": "Release",
-      "jobs": 0
+      "jobs": 1
     },
     {
       "name": "vulkan_win64_debug",
       "configurePreset": "cfg_vulkan_win64_debug",
       "configuration": "Debug",
-      "jobs": 0
+      "jobs": 1
     }
   ]
 }
