@@ -7,8 +7,9 @@ module;
 	#error "Unsupported platform!"
 #endif
 
-#include "Types.h"
 #include <string>
+
+#include "Types.h"
 
 export module IWindow;
 

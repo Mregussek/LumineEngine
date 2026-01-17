@@ -2,7 +2,6 @@
 module;
 
 #include "Types.h"
-#include "TLogger.h"
 #if LUMINE_WIN64
 	#define GLFW_EXPOSE_NATIVE_WIN32
 #endif
@@ -12,6 +11,7 @@ module;
 
 module WindowImplGlfw;
 
+import LoggerTools;
 import WindowEvent;
 import Path;
 
@@ -22,7 +22,7 @@ namespace lumine
 
 static void ErrorCallback(int error, const char* description)
 {
-	TERROR("Error {}: {}", error, description);
+	LoggerTools::error("Error {}: {}", error, description);
 }
 
 
@@ -40,14 +40,14 @@ public:
 		m_Loaded = false;
 		if (not Path::Exists(Path{ path }))
 		{
-			TERROR("Not existing icon path: {}", path);
+			LoggerTools::error("Not existing icon path: {}", path);
 			return m_Loaded;
 		}
 
 		int width{ 0 }, height{ 0 };
 		m_pPixels = stbi_load(path, &width, &height, nullptr, 4);
 		if (not m_pPixels) {
-			TERROR("Failed to load window icon! path: {} width {} height {}", path, width, height);
+			LoggerTools::error("Failed to load window icon! path: {} width {} height {}", path, width, height);
 			return m_Loaded;
 		}
 
@@ -56,7 +56,7 @@ public:
 		m_GlfwImage.pixels = m_pPixels;
 
 		m_Loaded = true;
-		TTRACE("Loaded window icon: {}", path);
+		LoggerTools::trace("Loaded window icon: {}", path);
 		return m_Loaded;
 	}
 
@@ -73,7 +73,7 @@ private:
 			m_Loaded = false;
 		}
 
-		TTRACE("Window icon memory freed");
+		LoggerTools::trace("Window icon memory freed");
 	}
 
 	GLFWimage m_GlfwImage{};
@@ -97,7 +97,7 @@ WindowImplGlfw::~WindowImplGlfw()
 
 ErrorStatus WindowImplGlfw::Create(const WindowDescription& description)
 {
-	TTRACE("Creating");
+	LoggerTools::trace("Creating");
 	m_Desc = description;
 
 	glfwSetErrorCallback(ErrorCallback);
@@ -106,7 +106,7 @@ ErrorStatus WindowImplGlfw::Create(const WindowDescription& description)
 	if (not initialized)
 	{
 		const char* msg{ "Cannot initialize glfw!" };
-		TCRITICAL(msg);
+		LoggerTools::critical("{}", msg);
 		return ErrorStatus::CREATE_FAILED;
 	}
 
@@ -133,14 +133,14 @@ ErrorStatus WindowImplGlfw::Create(const WindowDescription& description)
 	m_Events.reserve(10);
 
 	m_Created = true;
-	TDEBUG("Created, id: {} title: {} iconPath: {}", m_Desc.nameId, m_Desc.title, m_Desc.iconPath);
+	LoggerTools::debug("Created, id: {} title: {} iconPath: {}", m_Desc.nameId, m_Desc.title, m_Desc.iconPath);
 	return ErrorStatus::OK;
 }
 
 
 void WindowImplGlfw::Destroy()
 {
-	TTRACE("Destroying");
+	LoggerTools::trace("Destroying");
 
 	if (m_Created)
 	{
@@ -151,14 +151,14 @@ void WindowImplGlfw::Destroy()
 	}
 
 	m_Created = false;
-	TDEBUG("Destroyed");
+	LoggerTools::debug("Destroyed");
 }
 
 
 void WindowImplGlfw::Close()
 {
 	glfwSetWindowShouldClose(m_pWindow.get(), GLFW_TRUE);
-	TTRACE("Closed");
+	LoggerTools::trace("Closed");
 }
 
 

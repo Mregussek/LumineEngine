@@ -1,12 +1,15 @@
 
-#include "LoggerImpl.h"
+module;
 
 #include <spdlog/spdlog.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
 
-#include <iostream>
-#include <memory>
+#include <source_location>
+
+#include "Types.h"
 #undef ERROR
+
+module LoggerImpl;
 
 
 namespace lumine
@@ -21,36 +24,11 @@ void LoggerImpl::create(const char* loggerName)
 }
 
 
-static std::string RemoveArgsFromFunc(std::string_view sig) {
-	size_t start = sig.find("__cdecl ");
-	if (start != std::string_view::npos)
-	{
-		sig = sig.substr(start);
-	}
-
-	start = sig.find("lumine");
-	if (start != std::string_view::npos)
-	{
-		sig = sig.substr(start);
-	}
-	
-	size_t end = sig.find('(');
-	if (end != std::string_view::npos)
-	{
-		sig = sig.substr(0, end);
-	}
-
-	return std::string{ sig };
-}
-
-
-void LoggerImpl::log(const char* loggerName, const std::string& formattedMsg, ELogLevel logLevel,
-					 const char* filename, int line, const char* functionName)
+void LoggerImpl::log2(u8 logLevel, const char* loggerName, std::source_location loc, const std::string& msg)
 {
-	std::string funcNameParsed = RemoveArgsFromFunc(functionName);
-	spdlog::get(loggerName)->log(spdlog::source_loc{ filename, line, funcNameParsed.data() },
+	spdlog::get(loggerName)->log(spdlog::source_loc{ loc.file_name(), static_cast<int>(loc.line()), loc.function_name() },
 								 (spdlog::level::level_enum)logLevel,
-								 formattedMsg);
+								 msg);
 }
 
 }

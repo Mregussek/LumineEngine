@@ -1,11 +1,11 @@
 
 module;
 
-#include "TLogger.h"
 #include <memory>
 
 module ToolsFactory;
 
+import LoggerTools;
 import WindowImplCross;
 import WindowImplGlfw;
 
@@ -21,18 +21,18 @@ ToolsFactory::~ToolsFactory()
 
 void ToolsFactory::Initialize()
 {
-	TCREATE_LOGGER();
-	TTRACE("Initializing");
+	LoggerTools::create();
+	LoggerTools::trace("Initializing");
 
-	TDEBUG("Initialized");
+	LoggerTools::debug("Initialized");
 }
 
 
 void ToolsFactory::Close()
 {
-	TTRACE("Closing");
+	LoggerTools::trace("Closing");
 
-	TDEBUG("Closed");
+	LoggerTools::debug("Closed");
 }
 
 

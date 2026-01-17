@@ -10,9 +10,9 @@ module;
     #error no supported platform
 #endif
 
-#include "TLogger.h"
-
 module Path;
+
+import LoggerTools;
 
 
 namespace lumine
@@ -98,9 +98,8 @@ Path Path::GetExecutableFilePath()
         HMODULE hModule = GetModuleHandle(nullptr);
         if (not hModule)
         {
-            const char* errorCode = "Could not find hModule for WIN32 API during executable path retrieval!";
-            TERROR(errorCode);
-            throw std::runtime_error(errorCode);
+            LoggerTools::error("Could not find hModule for WIN32 API during executable path retrieval!");
+            throw std::runtime_error("Could not find hModule for WIN32 API during executable path retrieval!");
         }
 
         // Use GetModuleFileName() with module handle to get the path
@@ -109,9 +108,8 @@ Path Path::GetExecutableFilePath()
     }
     else
     {
-        const char* errorCode = "No supported platform!";
-        TCRITICAL(errorCode);
-        throw std::runtime_error(errorCode);
+        LoggerTools::critical("No supported platform!");
+        throw std::runtime_error("No supported platform!");
     }
 }
 

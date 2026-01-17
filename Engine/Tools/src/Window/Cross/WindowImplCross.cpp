@@ -1,11 +1,9 @@
 ﻿
 module;
 
-#include "TLogger.h"
-#include "CrossWindow/CrossWindow.h"
-
 module WindowImplCross;
 
+import LoggerTools;
 import WindowEvent;
 
 
@@ -20,7 +18,7 @@ WindowImplCross::~WindowImplCross()
 
 ErrorStatus WindowImplCross::Create(const WindowDescription& description)
 {
-	TTRACE("Creating");
+	LoggerTools::trace("Creating");
 	m_Desc = description;
 
 	xwin::WindowDesc windowDesc;
@@ -41,7 +39,7 @@ ErrorStatus WindowImplCross::Create(const WindowDescription& description)
 
 	m_Events.reserve(10);
 
-	TDEBUG("Created, id: {} title: {} iconPath: {}", m_Desc.nameId, m_Desc.title, m_Desc.iconPath);
+	LoggerTools::debug("Created, id: {} title: {} iconPath: {}", m_Desc.nameId, m_Desc.title, m_Desc.iconPath);
 	return ErrorStatus::OK;
 }
 
@@ -49,14 +47,14 @@ ErrorStatus WindowImplCross::Create(const WindowDescription& description)
 void WindowImplCross::Destroy()
 {
 	Close();
-	TDEBUG("Destroyed");
+	LoggerTools::debug("Destroyed");
 }
 
 
 void WindowImplCross::Close()
 {
 	m_XHandle.close();
-	TTRACE("Closed");
+	LoggerTools::trace("Closed");
 }
 
 
