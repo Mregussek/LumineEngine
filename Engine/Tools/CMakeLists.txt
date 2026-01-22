@@ -1,12 +1,6 @@
 
 function(LumineTools_Setup3rdparty)
 
-    # spdlog
-    set(SPDLOG_3RDPARTY_DIR 3rdparty/spdlog)
-    set(SPDLOG_INCLUDE_DIR_LUMINE ${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/spdlog/include CACHE STRING "spdlog Lumine Include Dir")
-    add_subdirectory(${SPDLOG_3RDPARTY_DIR})
-    message(STATUS "--- SPDLOG_INCLUDE_DIR_LUMINE: ${SPDLOG_INCLUDE_DIR_LUMINE}")
-
     # crosswindow
     set(CROSSWINDOW_3RDPARTY_DIR 3rdparty/crosswindow)
     set(CROSSWINDOW_INCLUDE_DIR_LUMINE ${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/crosswindow/src CACHE STRING "CrossWindow Lumine Include Dir")
@@ -29,6 +23,6 @@ function(LumineTools_Setup3rdparty)
 endfunction()
 LumineTools_Setup3rdparty()
 
-# ------------------- ToolsSRC
+# ------------------- Tools/src
 
 add_subdirectory(src)

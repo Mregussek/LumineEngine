@@ -3,32 +3,30 @@
 
 file(GLOB_RECURSE TOOLS_SOURCES CONFIGURE_DEPENDS
     *.cpp
-    *.h
 )
 
-file(GLOB_RECURSE TOOLS_MODULES CONFIGURE_DEPENDS
-    *.cppm
+file(GLOB_RECURSE TOOLS_HEADERS CONFIGURE_DEPENDS
+    *.h
 )
 
 add_library(LumineTools STATIC)
 LumineSetLocalOptions(LumineTools)
 target_sources(LumineTools
-    PUBLIC
-        FILE_SET CXX_MODULES FILES
-            ${TOOLS_MODULES}
     PRIVATE
-        ${LUMINE_UTIL_HEADERS}
         ${TOOLS_SOURCES}
+    PUBLIC
+        ${TOOLS_HEADERS}
 )
 target_include_directories(LumineTools
-    PRIVATE
+    PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}
-        ${LUMINE_UTIL_INCLUDE_DIR}
+    PRIVATE
         ${STB_INCLUDE_DIR_LUMINE}
 )
 target_link_libraries(LumineTools
+    PUBLIC
+        LumineUtilities
     PRIVATE
-        spdlog::spdlog
         CrossWindow
         glfw
 )

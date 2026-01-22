@@ -8,23 +8,17 @@ endif()
 
 # Target Library
 
-set(GRAPHICS_SOURCES GLogger.h GraphicsFactory.cpp)
-set(GRAPHICS_MODULES GraphicsFactory.cppm GraphicsBackend.cppm)
+set(GRAPHICS_SOURCES LoggerGraphics.h GraphicsFactory.cpp GraphicsFactory.h GraphicsBackend.h)
 
 add_library(LumineGraphics STATIC)
 LumineSetLocalOptions(LumineGraphics)
 target_sources(LumineGraphics
-    PUBLIC
-        FILE_SET CXX_MODULES FILES
-            ${GRAPHICS_MODULES}
     PRIVATE
-        ${LUMINE_UTIL_HEADERS}
         ${GRAPHICS_SOURCES}
 )
 target_include_directories(LumineGraphics
-    PRIVATE
+    PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}
-        ${LUMINE_UTIL_INCLUDE_DIR}
 )
 target_compile_features(LumineGraphics PUBLIC cxx_std_23)
 target_compile_definitions(LumineGraphics
@@ -38,14 +32,20 @@ target_compile_definitions(LumineGraphics
 )
 
 target_link_libraries(LumineGraphics
-    PRIVATE
+    PUBLIC
+        LumineUtilities
         Lumine_GraphicsCore
         Lumine_Vulkan
         LumineTools
 )
 if(${LUMINE_WIN64})
     target_link_libraries(LumineGraphics
-        PRIVATE
+        PUBLIC
             Lumine_DirectX12
     )
+    target_include_directories(LumineGraphics
+        PUBLIC
+            ${CMAKE_CURRENT_SOURCE_DIR}/DirectX12
+    )
 endif()
+

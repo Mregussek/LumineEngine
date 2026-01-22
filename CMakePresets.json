@@ -26,6 +26,7 @@
         "CMAKE_CXX_STANDARD": "23",
         "CMAKE_CXX_STANDARD_REQUIRED": true,
         "CMAKE_CXX_EXTENSIONS": false,
+        "CMAKE_CXX_SCAN_FOR_MODULES": "ON",
         "CMAKE_C_COMPILER": "cl",
         "CMAKE_CXX_COMPILER": "cl",
         "CMAKE_MAKE_PROGRAM": "${sourceDir}/cmake/ninja_win_v1.13.2/ninja.exe",

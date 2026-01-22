@@ -1,5 +1,5 @@
-[submodule "Engine/Tools/3rdparty/spdlog"]
-	path = Engine/Tools/3rdparty/spdlog
+[submodule "Engine/Utilities/3rdparty/spdlog"]
+	path = Engine/Utilities/3rdparty/spdlog
 	url = https://github.com/gabime/spdlog.git
 [submodule "Engine/Graphics/3rdparty/volk"]
 	path = Engine/Graphics/3rdparty/volk

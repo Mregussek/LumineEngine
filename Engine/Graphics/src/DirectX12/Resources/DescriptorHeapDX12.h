@@ -1,15 +1,12 @@
-
-module;
+#pragma once
 
 #include <wrl/client.h>
 #include <d3d12.h>
 
-export module DescriptorHeapDX12;
-
 using Microsoft::WRL::ComPtr;
 
 
-export namespace lumine::graphics::dx12
+namespace lumine::graphics::dx12
 {
 
 class DxDescriptorHeap

@@ -13,8 +13,6 @@ set(LUMINE_MEDIA_FILES
 
 # ------------------- C++ setup
 
-LumineEnableCxxModules()
-
 # strongly encouraged to enable this globally to avoid conflicts between
 # -Wpedantic being enabled and -std=c++20 and -std=gnu++20 for example
 # when compiling with PCH enabled

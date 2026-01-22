@@ -1,20 +1,17 @@
-
-module;
+#pragma once
 
 #include <wrl/client.h>
 #include <d3d12.h>
 
-export module InterfaceDX12;
+#include "GraphicsSpecification.h"
+#include "Context/ContextDX12.h"
+#include "Commands/CommandsDX12.h"
+#include "Synchronization/SynchronizationDX12.h"
 
 using Microsoft::WRL::ComPtr;
 
-import GraphicsSpecification;
-import ContextDX12;
-import CommandsDX12;
-import SynchronizationDX12;
 
-
-export namespace lumine::graphics::dx12
+namespace lumine::graphics::dx12
 {
 
 class InterfaceDX12 {

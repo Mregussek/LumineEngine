@@ -3,33 +3,32 @@
 
 file(GLOB_RECURSE LUMINE_VK_SOURCES CONFIGURE_DEPENDS
     *.cpp
-    *.h
 )
 
-file(GLOB_RECURSE LUMINE_VK_MODULES CONFIGURE_DEPENDS
-    *.cppm
+file(GLOB_RECURSE LUMINE_VK_HEADERS CONFIGURE_DEPENDS
+    *.h
 )
 
 add_library(Lumine_Vulkan STATIC)
 LumineSetLocalOptions(Lumine_Vulkan)
 target_sources(Lumine_Vulkan
-    PUBLIC
-        FILE_SET CXX_MODULES FILES
-            ${LUMINE_VK_MODULES}
     PRIVATE
-        ${LUMINE_UTIL_HEADERS}
         ${LUMINE_VK_SOURCES}
+    PUBLIC
+        ${LUMINE_VK_HEADERS}
 )
 target_include_directories(Lumine_Vulkan
-    PRIVATE
+    PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}
-        ${LUMINE_UTIL_INCLUDE_DIR}
+    PRIVATE
         ${VULKAN_INCLUDE_DIR_LUMINE}
 )
 target_link_libraries(Lumine_Vulkan
-    PRIVATE
-        Lumine_GraphicsCore
+    PUBLIC
+        LumineUtilities
         LumineTools
+        Lumine_GraphicsCore
+    PRIVATE
         volk_headers
 )
 target_compile_features(Lumine_Vulkan PUBLIC cxx_std_23)

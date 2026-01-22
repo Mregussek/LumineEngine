@@ -1,16 +1,13 @@
-
-module;
+#pragma once
 
 #include "CrossWindow/CrossWindow.h"
 #include <vector>
 
-export module WindowImplCross;
-
-import IWindow;
-import WindowEvent;
+#include "Window/IWindow.h"
+#include "Window/WindowEvent.h"
 
 
-export namespace lumine
+namespace lumine
 {
 
 class WindowImplCross : public IWindow {
@@ -20,7 +17,7 @@ public:
 
 public:
 
-	ErrorStatus Create(const WindowDescription& description) override;
+	Expected<void> Create(const WindowDescription& description) override;
 	void Destroy() override;
 
 	void Update() override;

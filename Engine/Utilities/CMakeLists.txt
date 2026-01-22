@@ -1,6 +1,15 @@
 
-file(GLOB_RECURSE LUMINE_UTIL_HEADERS CONFIGURE_DEPENDS
-    *.h
-)
-set(LUMINE_UTIL_HEADERS ${LUMINE_UTIL_HEADERS} CACHE STRING "Utilities Headers")
-set(LUMINE_UTIL_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR} CACHE STRING "Utilities Headers Include Directory")
+function(LumineUtilities_Setup3rdparty)
+
+    # spdlog
+    set(SPDLOG_3RDPARTY_DIR 3rdparty/spdlog)
+    set(SPDLOG_INCLUDE_DIR_LUMINE ${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/spdlog/include CACHE STRING "spdlog Lumine Include Dir")
+    add_subdirectory(${SPDLOG_3RDPARTY_DIR})
+    message(STATUS "--- SPDLOG_INCLUDE_DIR_LUMINE: ${SPDLOG_INCLUDE_DIR_LUMINE}")
+
+endfunction()
+LumineUtilities_Setup3rdparty()
+
+# ------------------- Utilities/src
+
+add_subdirectory(src)

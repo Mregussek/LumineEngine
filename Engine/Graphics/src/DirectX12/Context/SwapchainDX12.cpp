@@ -1,19 +1,16 @@
-
-module;
-
+#include "Context/SwapchainDX12.h"
+#include "GraphicsSpecification.h"
+#include "SpecificationDX12.h"
+#include "UtilitiesDX12.h"
 #include "LoggerDX12.h"
+
 #include <wrl/client.h>
 #include <dxgi1_6.h>
 #include <d3d12.h>
 #include <directx/d3dx12.h>
 #include <vector>
 
-module SwapchainDX12;
-
 using Microsoft::WRL::ComPtr;
-
-import GraphicsSpecification;
-import SpecificationDX12;
 
 
 namespace lumine::graphics::dx12
@@ -24,7 +21,7 @@ void DxSwapchain::Create(const GraphicsSpecification& specs,
 						 const ComPtr<ID3D12Device10>& pDevice,
 						 const ComPtr<ID3D12CommandQueue>& pCommandQueue)
 {
-	DXTRACE("Creating");
+	LoggerDX12::trace("Creating");
 
 	m_BackBufferCount = specs.swapchainBackBufferCount;
 
@@ -53,25 +50,25 @@ void DxSwapchain::Create(const GraphicsSpecification& specs,
 	ComPtr<IDXGISwapChain1> pSwapchain1{ nullptr };
 	HRESULT hr = pFactory->CreateSwapChainForHwnd(pCommandQueue.Get(), specs.windowRawHandle.hwnd, &swapchainDesc,
 		nullptr, nullptr, pSwapchain1.ReleaseAndGetAddressOf());
-	DXASSERT(hr);
+	ThrowIfFailed(hr);
 
 	// Disable the Alt+Enter full-screen toggle feature. Switching to full-screen will be handled manually.
 	hr = pFactory->MakeWindowAssociation(specs.windowRawHandle.hwnd, DXGI_MWA_NO_ALT_ENTER);
-	DXASSERT(hr);
+	ThrowIfFailed(hr);
 
 	hr = pSwapchain1.As(&m_pSwapchain);
-	DXASSERT(hr);
+	ThrowIfFailed(hr);
 
 	m_BackBufferVector.resize(m_BackBufferCount);
 	m_DxRtvHeap.Create(pDevice, D3D12_DESCRIPTOR_HEAP_TYPE_RTV, m_BackBufferCount);
 
-	DXDEBUG("Created");
+	LoggerDX12::debug("Created");
 }
 
 
 void DxSwapchain::UpdateRTVs(const ComPtr<ID3D12Device10>& pDevice)
 {
-	DXTRACE("Updating");
+	LoggerDX12::trace("Updating");
 
 	m_rtvDescriptorSize = pDevice->GetDescriptorHandleIncrementSize(m_DxRtvHeap.Type());
 	D3D12_CPU_DESCRIPTOR_HANDLE descHandle = m_DxRtvHeap.Handle()->GetCPUDescriptorHandleForHeapStart();
@@ -82,7 +79,7 @@ void DxSwapchain::UpdateRTVs(const ComPtr<ID3D12Device10>& pDevice)
 		ComPtr<ID3D12Resource> pBackBuffer{ nullptr };
 
 		HRESULT hr = m_pSwapchain->GetBuffer(i, IID_PPV_ARGS(&pBackBuffer));
-		DXASSERT(hr);
+		ThrowIfFailed(hr);
 
 		{
 			std::wstring backBufferName{ L"SwapchainBuffer_" + std::to_wstring(i) };
@@ -96,7 +93,7 @@ void DxSwapchain::UpdateRTVs(const ComPtr<ID3D12Device10>& pDevice)
 		rtvHandle.Offset(m_rtvDescriptorSize);
 	}
 
-	DXDEBUG("Updated");
+	LoggerDX12::debug("Updated");
 }
 
 
@@ -105,7 +102,7 @@ void DxSwapchain::Present() const
 	const UINT syncInterval = 1;
 	const UINT flags = 0;
 	HRESULT hr = m_pSwapchain->Present(syncInterval, flags);
-	DXASSERT(hr);
+	ThrowIfFailed(hr);
 }
 
 
@@ -122,11 +119,11 @@ bool DxSwapchain::IsTearingSupported(const ComPtr<IDXGIFactory7>& pFactory)
 		&bTearingSupported, sizeof(bTearingSupported));
 	if (SUCCEEDED(hr) && bTearingSupported == TRUE)
 	{
-		DXDEBUG("Tearing is supported");
+		LoggerDX12::debug("Tearing is supported");
 		return true;
 	}
 
-	DXWARN("Tearing is not supported");
+	LoggerDX12::warning("Tearing is not supported");
 	return false;
 }
 

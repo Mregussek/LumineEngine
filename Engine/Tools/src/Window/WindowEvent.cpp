@@ -1,7 +1,4 @@
-
-module;
-
-module WindowEvent;
+#include "Window/WindowEvent.h"
 
 
 namespace lumine

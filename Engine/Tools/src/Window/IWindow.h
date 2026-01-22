@@ -1,5 +1,4 @@
-
-module;
+#pragma once
 
 #if LUMINE_WIN64
 	#include <Windows.h>
@@ -10,13 +9,10 @@ module;
 #include <string>
 
 #include "Types.h"
-
-export module IWindow;
-
-import WindowEvent;
+#include "Window/WindowEvent.h"
 
 
-export namespace lumine
+namespace lumine
 {
 
 struct WindowRawHandle
@@ -49,7 +45,7 @@ public:
 
 public:
 
-	virtual ErrorStatus Create(const WindowDescription& description) = 0;
+	virtual Expected<void> Create(const WindowDescription& description) = 0;
 	virtual void Destroy() = 0;
 
 	virtual void Update() = 0;

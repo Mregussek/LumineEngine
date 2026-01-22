@@ -1,11 +1,9 @@
-
-module;
-
+#include "Resources/DescriptorHeapDX12.h"
 #include "LoggerDX12.h"
+#include "UtilitiesDX12.h"
+
 #include <wrl/client.h>
 #include <d3d12.h>
-
-module DescriptorHeapDX12;
 
 using Microsoft::WRL::ComPtr;
 
@@ -17,7 +15,7 @@ void DxDescriptorHeap::Create(const ComPtr<ID3D12Device10>& pDevice,
 	D3D12_DESCRIPTOR_HEAP_TYPE type,
 	UINT numDescriptors)
 {
-	DXTRACE("Creating");
+	LoggerDX12::trace("Creating");
 
 	m_Type = type;
 	m_NumDescriptors = numDescriptors;
@@ -30,9 +28,9 @@ void DxDescriptorHeap::Create(const ComPtr<ID3D12Device10>& pDevice,
 	};
 
 	HRESULT hr = pDevice->CreateDescriptorHeap(&descHeapDesc, IID_PPV_ARGS(m_pHandle.ReleaseAndGetAddressOf()));
-	DXASSERT(hr);
+	ThrowIfFailed(hr);
 
-	DXDEBUG("Created");
+	LoggerDX12::debug("Created");
 }
 
 }

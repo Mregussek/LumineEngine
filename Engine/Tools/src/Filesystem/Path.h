@@ -1,13 +1,13 @@
-
-module;
+#pragma once
 
 #include <string>
 #include <filesystem>
+#include <initializer_list>
 
-export module Path;
+#include "Types.h"
 
 
-export namespace lumine
+namespace lumine
 {
 
 class Path
@@ -29,8 +29,8 @@ public:
 	[[nodiscard]] static bool Exists(const Path& path);
 	[[nodiscard]] static bool Exists(const char* path);
 
-	[[nodiscard]] static Path GetExecutableFilePath();
-	[[nodiscard]] static Path GetExecutablePath();
+	[[nodiscard]] static Expected<Path> GetExecutableFilePath();
+	[[nodiscard]] static Expected<Path> GetExecutablePath();
 
 	[[nodiscard]] static Path GetCurrentDir();
 

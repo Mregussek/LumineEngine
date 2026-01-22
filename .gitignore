@@ -9,3 +9,4 @@ cmake-gui-build
 vc140.pdb
 out
 .cline_storage
+error.txt

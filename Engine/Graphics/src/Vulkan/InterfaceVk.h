@@ -1,12 +1,9 @@
+#pragma once
 
-module;
-
-export module InterfaceVk;
-
-import GraphicsSpecification;
+#include "GraphicsSpecification.h"
 
 
-export namespace lumine::graphics::vk
+namespace lumine::graphics::vk
 {
 
 class InterfaceVk {

@@ -1,11 +1,7 @@
-
-module;
+#include "SpecificationDX12.h"
+#include "GraphicsSpecification.h"
 
 #include <dxgi1_6.h>
-
-module SpecificationDX12;
-
-import GraphicsSpecification;
 
 
 namespace lumine::graphics::dx12

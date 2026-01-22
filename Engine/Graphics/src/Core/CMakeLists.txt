@@ -3,30 +3,27 @@
 
 file(GLOB_RECURSE LUMINE_CORE_SOURCES CONFIGURE_DEPENDS
     *.cpp
-    *.h
 )
 
-file(GLOB_RECURSE LUMINE_CORE_MODULES CONFIGURE_DEPENDS
-    *.cppm
+file(GLOB_RECURSE LUMINE_CORE_HEADERS CONFIGURE_DEPENDS
+    *.h
 )
 
 add_library(Lumine_GraphicsCore STATIC)
 LumineSetLocalOptions(Lumine_GraphicsCore)
 target_sources(Lumine_GraphicsCore
-    PUBLIC
-        FILE_SET CXX_MODULES FILES
-            ${LUMINE_CORE_MODULES}
     PRIVATE
-        ${LUMINE_UTIL_HEADERS}
         ${LUMINE_CORE_SOURCES}
+    PUBLIC
+        ${LUMINE_CORE_HEADERS}
 )
 target_include_directories(Lumine_GraphicsCore
-    PRIVATE
+    PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}
-        ${LUMINE_UTIL_INCLUDE_DIR}
 )
 target_link_libraries(Lumine_GraphicsCore
-    PRIVATE
+    PUBLIC
+        LumineUtilities
         LumineTools
 )
 target_compile_features(Lumine_GraphicsCore PUBLIC cxx_std_23)

@@ -1,11 +1,6 @@
-
-module;
-
+#include "InterfaceVk.h"
 #include "LoggerVk.h"
-
-module InterfaceVk;
-
-import GraphicsSpecification;
+#include "GraphicsSpecification.h"
 
 
 namespace lumine::graphics::vk
@@ -13,15 +8,15 @@ namespace lumine::graphics::vk
 
 void InterfaceVk::Initialize(const GraphicsSpecification& specs)
 {
-	VKCREATE_LOGGER();
+	LoggerVk::create();
 
-	VKTRACE("Initialized");
+	LoggerVk::debug("Initialized");
 }
 
 
 void InterfaceVk::Close()
 {
-	VKTRACE("Closed");
+	LoggerVk::debug("Closed");
 }
 
 

@@ -1,20 +1,17 @@
-
-module;
+#pragma once
 
 #include <wrl/client.h>
 #include <dxgi1_6.h>
 #include <d3d12.h>
 #include <vector>
 
-export module SwapchainDX12;
+#include "GraphicsSpecification.h"
+#include "Resources/DescriptorHeapDX12.h"
 
 using Microsoft::WRL::ComPtr;
 
-import GraphicsSpecification;
-import DescriptorHeapDX12;
 
-
-export namespace lumine::graphics::dx12
+namespace lumine::graphics::dx12
 {
 
 class DxSwapchain

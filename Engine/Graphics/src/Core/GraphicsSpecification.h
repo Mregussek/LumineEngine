@@ -1,14 +1,10 @@
-
-module;
+#pragma once
 
 #include "Types.h"
-
-export module GraphicsSpecification;
-
-import IWindow;
+#include "Window/IWindow.h"
 
 
-export namespace lumine::graphics
+namespace lumine::graphics
 {
 
 enum class EFormat

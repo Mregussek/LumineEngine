@@ -1,18 +1,16 @@
-
-module;
+#pragma once
 
 #include <GLFW/glfw3.h>
 #include <GLFW/glfw3native.h>
-#include <memory>
+
 #include <vector>
+#include <memory>
 
-export module WindowImplGlfw;
-
-import IWindow;
-import WindowEvent;
+#include "Window/IWindow.h"
+#include "Window/WindowEvent.h"
 
 
-export namespace lumine
+namespace lumine
 {
 
 class WindowImplGlfw : public IWindow
@@ -32,7 +30,7 @@ public:
 
 public:
 
-	ErrorStatus Create(const WindowDescription& description) override;
+	Expected<void> Create(const WindowDescription& description) override;
 	void Destroy() override;
 
 	void Update() override;

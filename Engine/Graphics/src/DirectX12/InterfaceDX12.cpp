@@ -1,22 +1,18 @@
-
-module;
-
+#include "InterfaceDX12.h"
 #include "LoggerDX12.h"
+#include "SpecificationDX12.h"
+#include "Context/ContextDX12.h"
+#include "Commands/CommandsDX12.h"
+#include "Synchronization/SynchronizationDX12.h"
+#include "Context/SwapchainDX12.h"
+
 #include <wrl/client.h>
 #include <d3d12.h>
 #include <directx/d3dx12.h>
 #include <random> // TODO: Remove
 #include <span>
 
-module InterfaceDX12;
-
 using Microsoft::WRL::ComPtr;
-
-import SpecificationDX12;
-import ContextDX12;
-import CommandsDX12;
-import SynchronizationDX12;
-import SwapchainDX12;
 
 
 namespace lumine::graphics::dx12
@@ -24,8 +20,8 @@ namespace lumine::graphics::dx12
 
 void InterfaceDX12::Initialize(const GraphicsSpecification& specs)
 {
-	DXCREATE_LOGGER();
-	DXTRACE("Initializing");
+	LoggerDX12::create();
+	LoggerDX12::trace("Initializing");
 
 	m_Context.Create(specs);
 
@@ -36,13 +32,13 @@ void InterfaceDX12::Initialize(const GraphicsSpecification& specs)
 	m_DxFence.Create(dxDevice.Handle());
 
 	m_bInitialized = true;
-	DXINFO("Initialized");
+	LoggerDX12::info("Initialized");
 }
 
 
 void InterfaceDX12::Close()
 {
-	DXTRACE("Closing");
+	LoggerDX12::trace("Closing");
 
 	if (not m_DxFence.IsSubmittedWorkCompleted())
 	{
@@ -56,7 +52,7 @@ void InterfaceDX12::Close()
 	}
 
 	m_bInitialized = false;
-	DXINFO("Closed");
+	LoggerDX12::info("Closed");
 }
 
 

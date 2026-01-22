@@ -3,33 +3,33 @@
 
 file(GLOB_RECURSE LUMINE_DX12_SOURCES CONFIGURE_DEPENDS
     *.cpp
-    *.h
 )
 
-file(GLOB_RECURSE LUMINE_DX12_MODULES CONFIGURE_DEPENDS
-    *.cppm
+file(GLOB_RECURSE LUMINE_DX12_HEADERS CONFIGURE_DEPENDS
+    *.h
 )
 
 add_library(Lumine_DirectX12 STATIC)
 LumineSetLocalOptions(Lumine_DirectX12)
 target_sources(Lumine_DirectX12
-    PUBLIC
-        FILE_SET CXX_MODULES FILES
-            ${LUMINE_DX12_MODULES}
     PRIVATE
-        ${LUMINE_UTIL_HEADERS}
         ${LUMINE_DX12_SOURCES}
+    PUBLIC
+        ${LUMINE_DX12_HEADERS}
 )
 target_include_directories(Lumine_DirectX12
-    PRIVATE
+    PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}
+    PRIVATE
         ${LUMINE_UTIL_INCLUDE_DIR}
         ${DXHEADERS_INCLUDE_DIR_LUMINE}
 )
 target_link_libraries(Lumine_DirectX12
-    PRIVATE
-        Lumine_GraphicsCore
+    PUBLIC
+        LumineUtilities
         LumineTools
+        Lumine_GraphicsCore
+    PRIVATE
         dxgi.lib
         d3d12.lib
         d3dcompiler.lib

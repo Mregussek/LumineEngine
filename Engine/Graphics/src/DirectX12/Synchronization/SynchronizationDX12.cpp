@@ -1,11 +1,9 @@
-
-module;
-
+#include "Synchronization/SynchronizationDX12.h"
 #include "LoggerDX12.h"
+#include "UtilitiesDX12.h"
+
 #include <wrl/client.h>
 #include <d3d12.h>
-
-module SynchronizationDX12;
 
 using Microsoft::WRL::ComPtr;
 
@@ -16,22 +14,22 @@ namespace lumine::graphics::dx12
 
 void DxFenceEvent::Create()
 {
-	DXTRACE("Creating");
+	LoggerDX12::trace("Creating");
 
 	m_Handle = ::CreateEvent(NULL, FALSE, FALSE, NULL);
 	if (not m_Handle)
 	{
-		DXASSERT(HRESULT_FROM_WIN32(GetLastError()));
+		ThrowIfFailed(HRESULT_FROM_WIN32(GetLastError()));
 	}
 
 	m_bCreated = true;
-	DXDEBUG("Created");
+	LoggerDX12::debug("Created");
 }
 
 
 void DxFenceEvent::Close()
 {
-	DXTRACE("Closing");
+	LoggerDX12::trace("Closing");
 
 	if (m_bCreated)
 	{
@@ -39,7 +37,7 @@ void DxFenceEvent::Close()
 	}
 
 	m_bCreated = false;
-	DXDEBUG("Closed");
+	LoggerDX12::debug("Closed");
 }
 
 
@@ -51,27 +49,27 @@ void DxFenceEvent::Wait() const
 
 void DxFence::Create(const ComPtr<ID3D12Device10>& pDevice)
 {
-	DXTRACE("Creating");
+	LoggerDX12::trace("Creating");
 
 	HRESULT hr = pDevice->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&m_pHandle));
-	DXASSERT(hr);
+	ThrowIfFailed(hr);
 
 	m_ValueSubmitted = 0;
 	m_ValueAvailable = 1;
 
 	m_DxEvent.Create();
 
-	DXDEBUG("Created");
+	LoggerDX12::debug("Created");
 }
 
 
 void DxFence::Close()
 {
-	DXTRACE("Closing");
+	LoggerDX12::trace("Closing");
 
 	m_DxEvent.Close();
 
-	DXDEBUG("Closed");
+	LoggerDX12::debug("Closed");
 }
 
 
@@ -91,7 +89,7 @@ bool DxFence::IsSubmittedWorkCompleted() const
 void DxFence::Wait() const
 {
 	HRESULT hr = m_pHandle->SetEventOnCompletion(m_ValueSubmitted, m_DxEvent.Handle());
-	DXASSERT(hr);
+	ThrowIfFailed(hr);
 	m_DxEvent.Wait();
 }
 

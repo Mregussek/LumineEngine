@@ -1,10 +1,6 @@
-﻿
-module;
-
-module WindowImplCross;
-
-import LoggerTools;
-import WindowEvent;
+﻿#include "WindowImplCross.h"
+#include "LoggerTools.h"
+#include "Window/WindowEvent.h"
 
 
 namespace lumine
@@ -16,7 +12,7 @@ WindowImplCross::~WindowImplCross()
 }
 
 
-ErrorStatus WindowImplCross::Create(const WindowDescription& description)
+Expected<void> WindowImplCross::Create(const WindowDescription& description)
 {
 	LoggerTools::trace("Creating");
 	m_Desc = description;
@@ -31,16 +27,18 @@ ErrorStatus WindowImplCross::Create(const WindowDescription& description)
 	windowDesc.minimizable = m_Desc.minimizable;
 	windowDesc.visible = true;
 
-	const bool created = m_XHandle.create(windowDesc, m_XEventQueue);
-	if (not created)
+	const bool bCreated = m_XHandle.create(windowDesc, m_XEventQueue);
+	if (not bCreated)
 	{
-		return ErrorStatus::CREATE_FAILED;
+		return std::unexpected(ErrorStatus{
+				 .code = ErrorCode::CREATE_FAILED,
+				 .message = "Could not create CrossWindow: "
+			});
 	}
 
 	m_Events.reserve(10);
 
 	LoggerTools::debug("Created, id: {} title: {} iconPath: {}", m_Desc.nameId, m_Desc.title, m_Desc.iconPath);
-	return ErrorStatus::OK;
 }
 
 

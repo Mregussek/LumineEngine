@@ -1,20 +1,16 @@
-
-module;
-
-#include "Types.h"
+#include "Context/ContextDX12.h"
 #include "LoggerDX12.h"
+#include "Types.h"
+#include "GraphicsSpecification.h"
+#include "SpecificationDX12.h"
+#include "UtilitiesDX12.h"
+
 #include <wrl/client.h>
 #include <d3d12.h>
 #include <dxgi1_6.h>
 #include <map>
 
-module ContextDX12;
-
 using Microsoft::WRL::ComPtr;
-
-import GraphicsSpecification;
-import SpecificationDX12;
-import UtilitiesDX12;
 
 
 namespace lumine::graphics::dx12
@@ -22,7 +18,7 @@ namespace lumine::graphics::dx12
 
 void ContextDX12::Create(const GraphicsSpecification& specs)
 {
-	DXTRACE("Creating");
+	LoggerDX12::trace("Creating");
 
 	m_DxFactory.Create();
 	m_DxDevice.Create(m_DxFactory.Adapter());
@@ -35,12 +31,12 @@ void ContextDX12::Create(const GraphicsSpecification& specs)
 	m_pDxCmdAllocator.Create(m_DxDevice.Handle(), D3D12_COMMAND_LIST_TYPE_DIRECT);
 
 	m_bCreated = true;
-	DXDEBUG("Created");
+	LoggerDX12::debug("Created");
 }
 
 void ContextDX12::Destroy()
 {
-	DXTRACE("Destroying");
+	LoggerDX12::trace("Destroying");
 
 	if (m_bCreated)
 	{
@@ -48,21 +44,21 @@ void ContextDX12::Destroy()
 	}
 
 	m_bCreated = false;
-	DXDEBUG("Destroyed");
+	LoggerDX12::debug("Destroyed");
 }
 
 
 void DxFactoryDebug::Enable(UINT& dxgiFactoryFlags)
 {
-	DXTRACE("Enabling");
+	LoggerDX12::trace("Enabling");
 
 	ID3D12Debug6* pTmpDebug{ nullptr };
 
 	HRESULT hr = D3D12GetDebugInterface(IID_PPV_ARGS(&pTmpDebug));
-	DXASSERT(hr);
+	ThrowIfFailed(hr);
 
 	hr = pTmpDebug->QueryInterface(IID_PPV_ARGS(&m_pHandle));
-	DXASSERT(hr);
+	ThrowIfFailed(hr);
 
 	m_pHandle->EnableDebugLayer();
 	m_pHandle->SetEnableGPUBasedValidation(true);
@@ -71,7 +67,7 @@ void DxFactoryDebug::Enable(UINT& dxgiFactoryFlags)
 
 	pTmpDebug->Release();
 
-	DXTRACE("Enabled Factory");
+	LoggerDX12::trace("Enabled Factory");
 }
 
 
@@ -89,7 +85,7 @@ ComPtr<IDXGIAdapter4> DxAdapterSelector::Select(const ComPtr<IDXGIFactory7>& pFa
 
 	u32 selectedAdapter = ratings.rbegin()->second;
 	HRESULT hr = pFactoryHandle->EnumAdapterByGpuPreference(selectedAdapter, DXGI_GPU_PREFERENCE_UNSPECIFIED, IID_PPV_ARGS(&pAdapter));
-	DXASSERT(hr);
+	ThrowIfFailed(hr);
 
 	return pAdapter;
 }
@@ -105,33 +101,33 @@ u32 DxAdapterSelector::GetScore(IDXGIAdapter4* pAdapter)
 
 	if (desc.Flags & DXGI_ADAPTER_FLAG3_SOFTWARE)
 	{
-		DXTRACE("Skipping software adapter {}; Score: {}", gpuName, score);
+		LoggerDX12::trace("Skipping software adapter {}; Score: {}", gpuName, score);
 		return score;
 	}
 
 	bool bSupportsD3D12 = D3D12CreateDevice(pAdapter, L_D3D12_MIN_FEATURE_LEVEL, _uuidof(ID3D12Device), nullptr);
 	if (not bSupportsD3D12)
 	{
-		DXTRACE("Skipping adapter {}, which does not support D3D12!", gpuName);
+		LoggerDX12::trace("Skipping adapter {}, which does not support D3D12!", gpuName);
 		return score;
 	}
 
 	u32 vramMb = static_cast<u32>(desc.DedicatedVideoMemory / 1024 / 1024);
 	score += vramMb;
 
-	DXTRACE("Adapter {}; VRAM {}; Score {}", gpuName, vramMb, score);
+	LoggerDX12::trace("Adapter {}; VRAM {}; Score {}", gpuName, vramMb, score);
 	return score;
 }
 
 
 void DxFactory::Create()
 {
-	DXTRACE("Creating");
+	LoggerDX12::trace("Creating");
 
 	CreateFactory();
 	SelectAdapter();
 
-	DXDEBUG("Created");
+	LoggerDX12::debug("Created");
 }
 
 
@@ -144,7 +140,7 @@ void DxFactory::CreateFactory()
 #endif
 
 	HRESULT hr = CreateDXGIFactory2(dxgiFactoryFlags, IID_PPV_ARGS(m_pFactory.ReleaseAndGetAddressOf()));
-	DXASSERT(hr);
+	ThrowIfFailed(hr);
 }
 
 
@@ -157,13 +153,13 @@ void DxFactory::SelectAdapter()
 	std::string gpuName = GetGpuNameStr(desc);
 	u32 vramMb = static_cast<u32>(desc.DedicatedVideoMemory / 1024 / 1024);
 
-	DXINFO("Selected Adapter --- {} --- VRAM {} MB", gpuName, vramMb);
+	LoggerDX12::info("Selected Adapter --- {} --- VRAM {} MB", gpuName, vramMb);
 }
 
 
 void DxDeviceDebug::Enable(const ComPtr<ID3D12Device10>& pDevice)
 {
-	DXTRACE("Enabling");
+	LoggerDX12::trace("Enabling");
 
 	ComPtr<ID3D12InfoQueue> pInfoQueue;
 	HRESULT hr = pDevice.As(&pInfoQueue);
@@ -196,38 +192,38 @@ void DxDeviceDebug::Enable(const ComPtr<ID3D12Device10>& pDevice)
 		NewFilter.DenyList.pIDList = DenyIds;
 
 		hr = pInfoQueue->PushStorageFilter(&NewFilter);
-		DXASSERT(hr);
+		ThrowIfFailed(hr);
 	}
 
 	/*
 	hr = pDevice->QueryInterface(IID_PPV_ARGS(m_Handle.ReleaseAndGetAddressOf()));
-	DXASSERT(hr);
+	ThrowIfFailed(hr);
 	*/
-	DXTRACE("Enabled Device");
+	LoggerDX12::trace("Enabled Device");
 }
 
 
 void DxDeviceDebug::Report()
 {
-	DXTRACE("Reporting");
+	LoggerDX12::trace("Reporting");
 
 	/*
 	D3D12_RLDO_FLAGS flags =
 		D3D12_RLDO_SUMMARY | D3D12_RLDO_DETAIL | D3D12_RLDO_IGNORE_INTERNAL;
 
 	HRESULT hr = m_Handle->ReportLiveDeviceObjects(flags);
-	DXASSERT(hr);
+	ThrowIfFailed(hr);
 	*/
-	DXDEBUG("Reported");
+	LoggerDX12::debug("Reported");
 }
 
 
 void DxDevice::Create(const ComPtr<IDXGIAdapter4>& pAdapter)
 {
-	DXTRACE("Creating");
+	LoggerDX12::trace("Creating");
 
 	HRESULT hr = D3D12CreateDevice(pAdapter.Get(), L_D3D12_MIN_FEATURE_LEVEL, IID_PPV_ARGS(m_pHandle.ReleaseAndGetAddressOf()));
-	DXASSERT(hr);
+	ThrowIfFailed(hr);
 
 	m_pHandle->SetName(L"LumineEngineGraphicsBackendD3D12");
 
@@ -235,19 +231,19 @@ void DxDevice::Create(const ComPtr<IDXGIAdapter4>& pAdapter)
 	m_DebugDevice.Enable(m_pHandle);
 #endif
 
-	DXDEBUG("Created");
+	LoggerDX12::debug("Created");
 }
 
 
 void DxDevice::Destroy()
 {
-	DXTRACE("Destroying");
+	LoggerDX12::trace("Destroying");
 
 #if LUMINE_DEBUG
 	m_DebugDevice.Report();
 #endif
 
-	DXDEBUG("Destroyed");
+	LoggerDX12::debug("Destroyed");
 }
 
 }

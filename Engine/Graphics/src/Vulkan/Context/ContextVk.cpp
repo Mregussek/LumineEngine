@@ -1,10 +1,8 @@
-
-module;
-
-#include <volk.h>
+#include "Context/ContextVk.h"
 #include "LoggerVk.h"
 
-module ContextVk;
+#define VOLK_IMPLEMENTATION
+#include <volk.h>
 
 
 namespace lumine::graphics::vk

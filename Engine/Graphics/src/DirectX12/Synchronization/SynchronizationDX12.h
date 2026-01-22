@@ -1,10 +1,7 @@
-
-module;
+#pragma once
 
 #include <wrl/client.h>
 #include <d3d12.h>
-
-export module SynchronizationDX12;
 
 using Microsoft::WRL::ComPtr;
 
@@ -33,7 +30,7 @@ private:
 };
 
 
-export class DxFence
+class DxFence
 {
 public:
 

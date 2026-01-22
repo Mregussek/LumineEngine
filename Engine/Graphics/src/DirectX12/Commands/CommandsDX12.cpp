@@ -1,16 +1,13 @@
-
-module;
-
+#include "Commands/CommandsDX12.h"
 #include "LoggerDX12.h"
+#include "Synchronization/SynchronizationDX12.h"
+#include "Context/SwapchainDX12.h"
+#include "UtilitiesDX12.h"
+
 #include <wrl/client.h>
 #include <d3d12.h>
 #include <directx/d3dx12.h>
 #include <span>
-
-module CommandsDX12;
-
-import SynchronizationDX12;
-import SwapchainDX12;
 
 using Microsoft::WRL::ComPtr;
 
@@ -20,26 +17,26 @@ namespace lumine::graphics::dx12
 
 void DxCommandAllocator::Create(const ComPtr<ID3D12Device10>& pDevice, D3D12_COMMAND_LIST_TYPE type)
 {
-	DXTRACE("Creating");
+	LoggerDX12::trace("Creating");
 
 	m_Type = type;
 	HRESULT hr = pDevice->CreateCommandAllocator(type, IID_PPV_ARGS(&m_pHandle));
-	DXASSERT(hr);
+	ThrowIfFailed(hr);
 
-	DXDEBUG("Created");
+	LoggerDX12::debug("Created");
 }
 
 
 void DxCommandAllocator::Reset() const
 {
 	HRESULT hr = m_pHandle->Reset();
-	DXASSERT(hr);
+	ThrowIfFailed(hr);
 }
 
 
 void DxCommandList::Create(const ComPtr<ID3D12Device10>& pDevice, const DxCommandAllocator& dxCommandAllocator)
 {
-	DXTRACE("Creating");
+	LoggerDX12::trace("Creating");
 
 	UINT nodeMask = 0;
 	ID3D12PipelineState* pPipelinInitialState{ nullptr };
@@ -47,28 +44,28 @@ void DxCommandList::Create(const ComPtr<ID3D12Device10>& pDevice, const DxComman
 											dxCommandAllocator.Handle().Get(),
 											pPipelinInitialState,
 											IID_PPV_ARGS(&m_pHandle));
-	DXASSERT(hr);
+	ThrowIfFailed(hr);
 
 	hr = m_pHandle->Close();
-	DXASSERT(hr);
+	ThrowIfFailed(hr);
 
 	m_pDxCmdAllocator = &dxCommandAllocator;
 
-	DXDEBUG("Created");
+	LoggerDX12::debug("Created");
 }
 
 
 void DxCommandList::Reset(ID3D12PipelineState* pPipelineState) const
 {
 	HRESULT hr = m_pHandle->Reset(m_pDxCmdAllocator->Handle().Get(), pPipelineState);
-	DXASSERT(hr);
+	ThrowIfFailed(hr);
 }
 
 
 void DxCommandList::EndRecording() const
 {
 	HRESULT hr = m_pHandle->Close();
-	DXASSERT(hr);
+	ThrowIfFailed(hr);
 }
 
 
@@ -99,7 +96,7 @@ void DxCommandList::ClearRenderTarget(const DxSwapchain& dxSwapchain, std::span<
 
 void DxCommandQueue::Create(const ComPtr<ID3D12Device10>& pDevice)
 {
-	DXTRACE("Creating");
+	LoggerDX12::trace("Creating");
 
 	D3D12_COMMAND_QUEUE_DESC queueDesc{
 		.Type = D3D12_COMMAND_LIST_TYPE_DIRECT,
@@ -108,9 +105,9 @@ void DxCommandQueue::Create(const ComPtr<ID3D12Device10>& pDevice)
 		.NodeMask = 0
 	};
 	HRESULT hr = pDevice->CreateCommandQueue(&queueDesc, IID_PPV_ARGS(m_pHandle.ReleaseAndGetAddressOf()));
-	DXASSERT(hr);
+	ThrowIfFailed(hr);
 
-	DXDEBUG("Created");
+	LoggerDX12::debug("Created");
 }
 
 
@@ -123,7 +120,7 @@ void DxCommandQueue::Execute(std::span<ID3D12CommandList*> commandLists) const
 void DxCommandQueue::Signal(DxFence& dxFence) const
 {
 	HRESULT hr = m_pHandle->Signal(dxFence.Handle().Get(), dxFence.GetAvailableValue());
-	DXASSERT(hr);
+	ThrowIfFailed(hr);
 
 	dxFence.UpdateValue();
 }

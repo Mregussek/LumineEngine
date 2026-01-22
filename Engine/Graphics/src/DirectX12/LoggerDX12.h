@@ -1,36 +1,24 @@
-
 #pragma once
 
-import Logger;
-
-#include <comdef.h>
-#include <stdexcept>
-
-#if defined(_MSC_VER)
-	#define DX_FUNCTION_SIG __FUNCSIG__
-#elif defined(__GNUC__) || defined(__clang__)
-	#define DX_FUNCTION_SIG __PRETTY_FUNCTION__
-#else
-	#define DX_FUNCTION_SIG __func__
-#endif
+#include "Logging/Logger.h"
 
 
-#define DXCREATE_LOGGER() ::lumine::Logger::create("LumineDX12")
+namespace lumine
+{
 
-#define DXTRACE(msg, ...) ::lumine::Logger::trace("LumineDX12", msg, __FILE__, __LINE__, DX_FUNCTION_SIG, __VA_ARGS__)
-#define DXDEBUG(msg, ...) ::lumine::Logger::debug("LumineDX12", msg, __FILE__, __LINE__, DX_FUNCTION_SIG, __VA_ARGS__)
-#define DXINFO(msg, ...) ::lumine::Logger::info("LumineDX12", msg, __FILE__, __LINE__, DX_FUNCTION_SIG, __VA_ARGS__)
-#define DXWARN(msg, ...) ::lumine::Logger::warning("LumineDX12", msg, __FILE__, __LINE__, DX_FUNCTION_SIG, __VA_ARGS__)
-#define DXERROR(msg, ...) ::lumine::Logger::error("LumineDX12", msg, __FILE__, __LINE__, DX_FUNCTION_SIG, __VA_ARGS__)
-#define DXCRITICAL(msg, ...) ::lumine::Logger::critical("LumineDX12", msg, __FILE__, __LINE__, DX_FUNCTION_SIG, __VA_ARGS__)
+class LoggerDX12
+{
+public:
 
-#define DXASSERT(__hr) \
-{ \
-	if (FAILED(__hr)) \
-	{ \
-		const _com_error comErr{ __hr }; \
-		const std::string errStr = "DX12 Assert: " + std::string{ comErr.ErrorMessage() }; \
-		DXERROR(errStr.c_str()); \
-		throw std::runtime_error(errStr); \
-	} \
+	static void create() { Logger::create("DX12"); }
+
+	static inline const LoggerFunction<LogLevel::Trace> trace{ "DX12" };
+	static inline const LoggerFunction<LogLevel::Debug> debug{ "DX12" };
+	static inline const LoggerFunction<LogLevel::Info> info{ "DX12" };
+	static inline const LoggerFunction<LogLevel::Warning> warning{ "DX12" };
+	static inline const LoggerFunction<LogLevel::Error> error{ "DX12" };
+	static inline const LoggerFunction<LogLevel::Critical> critical{ "DX12" };
+
+};
+
 }

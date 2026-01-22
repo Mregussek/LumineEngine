@@ -1,18 +1,14 @@
-
-module;
-
-export module GraphicsBackend;
+#pragma once
 
 #include "Types.h"
-
-import GraphicsSpecification;
-import InterfaceVk;
+#include "GraphicsSpecification.h"
+#include "InterfaceVk.h"
 #if LUMINE_WIN64
-	import InterfaceDX12;
+	#include "InterfaceDX12.h"
 #endif
 
 
-export namespace lumine::graphics
+namespace lumine::graphics
 {
 
 class IGraphicsBackend

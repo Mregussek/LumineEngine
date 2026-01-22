@@ -1,13 +1,9 @@
-
-module;
+#include "ToolsFactory.h"
+#include "LoggerTools.h"
+#include "Window/Cross/WindowImplCross.h"
+#include "Window/Glfw/WindowImplGlfw.h"
 
 #include <memory>
-
-module ToolsFactory;
-
-import LoggerTools;
-import WindowImplCross;
-import WindowImplGlfw;
 
 
 namespace lumine
@@ -19,12 +15,13 @@ ToolsFactory::~ToolsFactory()
 }
 
 
-void ToolsFactory::Initialize()
+bool ToolsFactory::Initialize()
 {
 	LoggerTools::create();
 	LoggerTools::trace("Initializing");
 
 	LoggerTools::debug("Initialized");
+	return true;
 }
 
 
@@ -36,9 +33,19 @@ void ToolsFactory::Close()
 }
 
 
-std::shared_ptr<IWindow> ToolsFactory::CreateWindow() const
+Expected< std::shared_ptr<IWindow> > ToolsFactory::BuildWindow(const WindowDescription& description) const
 {
-	return std::make_shared<WindowImplGlfw>();
+	auto pWindow = std::make_shared<WindowImplGlfw>();
+	Expected<void> result = pWindow->Create(description);
+	if (!result)
+	{
+		LoggerTools::error("Failed to create window: {}", result.error().message);
+		return std::unexpected(ErrorStatus{
+				.code = ErrorCode::CREATE_FAILED,
+				.message = result.error().message
+			});
+	}
+	return pWindow;
 }
 
 }

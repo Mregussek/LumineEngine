@@ -1,25 +1,22 @@
+#include "GraphicsFactory.h"
+#include "Types.h"
+#include "LoggerGraphics.h"
+#include "GraphicsBackend.h"
 
-module;
-
-#include "GLogger.h"
 #include <memory>
-
-module GraphicsFactory;
-
-import GraphicsBackend;
 
 
 namespace lumine::graphics
 {
 
-ErrorStatus GraphicsFactory::Initialize()
+bool GraphicsFactory::Initialize()
 {
-	GCREATE_LOGGER();
-	GDEBUG("Initialized");
-	return ErrorStatus::OK;
+	LoggerGraphics::create();
+	LoggerGraphics::debug("Initialized");
+	return true;
 }
 
-std::unique_ptr<IGraphicsBackend> GraphicsFactory::CreateBackend(EBackendType backendType) const
+Expected< std::unique_ptr<IGraphicsBackend> > GraphicsFactory::CreateBackend(EBackendType backendType) const
 {
 	if (backendType == EBackendType::DirectX12)
 	{
@@ -29,8 +26,12 @@ std::unique_ptr<IGraphicsBackend> GraphicsFactory::CreateBackend(EBackendType ba
 		}
 		else
 		{
-			GERROR("DirectX12 is not supported on this platform.");
-			return nullptr;
+			const char* msg = "DirectX12 is not supported on this platform.";
+			LoggerGraphics::error("{}", msg);
+			return std::unexpected(ErrorStatus{
+					.code = ErrorCode::CREATE_FAILED,
+					.message = msg
+				});
 		}
 	}
 

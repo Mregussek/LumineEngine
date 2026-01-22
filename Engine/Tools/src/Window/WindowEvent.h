@@ -1,12 +1,9 @@
-
-module;
+#pragma once
 
 #include "Types.h"
 
-export module WindowEvent;
 
-
-export namespace lumine
+namespace lumine
 {
 
 enum class WindowEventType

@@ -1,8 +1,5 @@
-
-module;
-
-#include <filesystem>
-#include <algorithm>
+#include "Filesystem/Path.h"
+#include "LoggerTools.h"
 
 #if LUMINE_WIN64
     #include <windows.h>
@@ -10,9 +7,8 @@ module;
     #error no supported platform
 #endif
 
-module Path;
-
-import LoggerTools;
+#include <algorithm>
+#include <filesystem>
 
 
 namespace lumine
@@ -88,7 +84,7 @@ void Path::Append(Path& current, std::initializer_list<const char*> appendElems)
 }
 
 
-Path Path::GetExecutableFilePath()
+Expected<Path> Path::GetExecutableFilePath()
 {
     if constexpr (LUMINE_WIN64)
     {
@@ -98,8 +94,11 @@ Path Path::GetExecutableFilePath()
         HMODULE hModule = GetModuleHandle(nullptr);
         if (not hModule)
         {
-            LoggerTools::error("Could not find hModule for WIN32 API during executable path retrieval!");
-            throw std::runtime_error("Could not find hModule for WIN32 API during executable path retrieval!");
+            LoggerTools::error("Could not get hModule for WIN32 API during executable path retrieval!");
+            return std::unexpected(ErrorStatus{
+                    .code = ErrorCode::NOT_FOUND,
+                    .message = "Could not get hModule for WIN32 API during executable path retrieval!"
+                });
         }
 
         // Use GetModuleFileName() with module handle to get the path
@@ -109,16 +108,23 @@ Path Path::GetExecutableFilePath()
     else
     {
         LoggerTools::critical("No supported platform!");
-        throw std::runtime_error("No supported platform!");
+        return std::unexpected(ErrorStatus{
+                .code = ErrorCode::NO_SUPPORTED_PLATFORM,
+                .message = "No supported platform!"
+            });
     }
 }
 
 
-Path Path::GetExecutablePath()
+Expected<Path> Path::GetExecutablePath()
 {
-    auto filePath = GetExecutableFilePath();
-    filePath.m_Handle = filePath.m_Handle.parent_path();
-    return filePath;
+    auto expectedFilePath = GetExecutableFilePath();
+    if (not expectedFilePath)
+    {
+        return std::unexpected(expectedFilePath.error());
+	}
+    expectedFilePath->m_Handle = expectedFilePath->m_Handle.parent_path();
+    return *expectedFilePath;
 }
 
 

@@ -1,14 +1,11 @@
-
-module;
+#pragma once
 
 #include <dxgi1_6.h>
 
-export module SpecificationDX12;
-
-import GraphicsSpecification;
+#include "GraphicsSpecification.h"
 
 
-export namespace lumine::graphics::dx12
+namespace lumine::graphics::dx12
 {
 
 class SpecificationAdapterDX12

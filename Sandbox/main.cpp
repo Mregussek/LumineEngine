@@ -1,11 +1,10 @@
-
-import ToolsFactory;
-import IWindow;
-import Path;
-
-import GraphicsFactory;
-import GraphicsSpecification;
+#include "ToolsFactory.h"
+#include "Window/IWindow.h"
+#include "Filesystem/Path.h"
+#include "GraphicsFactory.h"
+#include "GraphicsSpecification.h"
 #include "Types.h"
+
 #include <memory>
 #include <iostream>
 
@@ -36,9 +35,14 @@ class SandboxBase
 {
 public:
 
-	void Initialize()
+	bool Initialize()
 	{
-		m_ToolsFactory.Initialize();
+		bool bToolsFactoryInitialized = m_ToolsFactory.Initialize();
+		if (not bToolsFactoryInitialized)
+		{
+			std::cerr << "Failed to initialize ToolsFactory\n";
+			return false;
+		}
 
 		Path iconPath({ "Media", "lumine.png" });
 		WindowDescription windowDesc{
@@ -50,12 +54,22 @@ public:
 			.resizable = false,
 			.minimizable = false
 		};
-		m_pWindow = m_ToolsFactory.CreateWindow();
-		m_pWindow->Create(windowDesc);
+
+		Expected<std::shared_ptr<IWindow>> expectedWindow = m_ToolsFactory.BuildWindow(windowDesc);
+		if (!expectedWindow) {
+			std::cerr << "Failed to create window: " << expectedWindow.error().message << '\n';
+			return false;
+		}
+		m_pWindow = std::move(*expectedWindow);
 
 		m_GraphicsFactory.Initialize();
 
-		m_pGraphicsApi = m_GraphicsFactory.CreateBackend(GetBackendType());
+		Expected<std::unique_ptr<IGraphicsBackend>> expectedGraphicsApi = m_GraphicsFactory.CreateBackend(GetBackendType());
+		if (!expectedGraphicsApi) {
+			std::cerr << "Failed to create graphics API: " << expectedGraphicsApi.error().message << '\n';
+			return false;
+		}
+		m_pGraphicsApi = std::move(*expectedGraphicsApi);
 
 		GraphicsSpecification graphicsSpecs{
 			.windowWidth = SandboxSettings.width,
@@ -65,6 +79,7 @@ public:
 			.swapchainBackBufferCount = SandboxSettings.backBufferCount,
 		};
 		m_pGraphicsApi->Initialize(graphicsSpecs);
+		return true;
 	}
 
 	void Run()
@@ -107,7 +122,12 @@ private:
 int main()
 {
 	SandboxBase sandbox{};
-	sandbox.Initialize();
+	bool bInitialized = sandbox.Initialize();
+	if (not bInitialized)
+	{
+		return -1;
+	}
+
 	sandbox.Run();
 	sandbox.Close();
 }

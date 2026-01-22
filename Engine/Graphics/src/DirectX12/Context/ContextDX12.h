@@ -1,18 +1,15 @@
+#pragma once
 
-module;
-
-#include "Types.h"
 #include <wrl/client.h>
 #include <dxgi1_6.h>
 #include <d3d12.h>
 
-export module ContextDX12;
+#include "Types.h"
+#include "GraphicsSpecification.h"
+#include "Commands/CommandsDX12.h"
+#include "Context/SwapchainDX12.h"
 
 using Microsoft::WRL::ComPtr;
-
-import GraphicsSpecification;
-import CommandsDX12;
-import SwapchainDX12;
 
 
 namespace lumine::graphics::dx12
@@ -84,7 +81,7 @@ private:
 };
 
 
-export class DxDevice
+class DxDevice
 {
 public:
 
@@ -103,7 +100,7 @@ private:
 };
 
 
-export class ContextDX12
+class ContextDX12
 {
 public:
 

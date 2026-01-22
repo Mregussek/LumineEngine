@@ -1,22 +1,32 @@
-
 #pragma once
 
-import Logger;
-
-#if defined(_MSC_VER)
-	#define VK_FUNCTION_SIG __FUNCSIG__
-#elif defined(__GNUC__) || defined(__clang__)
-	#define VK_FUNCTION_SIG __PRETTY_FUNCTION__
-#else
-	#define VK_FUNCTION_SIG VK_FUNCTION_SIG
-#endif
+#include "Logging/Logger.h"
 
 
-#define VKCREATE_LOGGER() ::lumine::Logger::create("LumineVk")
+namespace lumine
+{
 
-#define VKTRACE(msg, ...) ::lumine::Logger::trace("LumineVk", msg, __FILE__, __LINE__, VK_FUNCTION_SIG, __VA_ARGS__)
-#define VKDEBUG(msg, ...) ::lumine::Logger::debug("LumineVk", msg, __FILE__, __LINE__, VK_FUNCTION_SIG, __VA_ARGS__)
-#define VKINFO(msg, ...) ::lumine::Logger::info("LumineVk", msg, __FILE__, __LINE__, VK_FUNCTION_SIG, __VA_ARGS__)
-#define VKWARN(msg, ...) ::lumine::Logger::warning("LumineVk", msg, __FILE__, __LINE__, VK_FUNCTION_SIG, __VA_ARGS__)
-#define VKERROR(msg, ...) ::lumine::Logger::error("LumineVk", msg, __FILE__, __LINE__, VK_FUNCTION_SIG, __VA_ARGS__)
-#define VKCRITICAL(msg, ...) ::lumine::Logger::critical("LumineVk", msg, __FILE__, __LINE__, VK_FUNCTION_SIG, __VA_ARGS__)
+class LoggerVk
+{
+public:
+
+	static void create() { Logger::create("Vulkan"); }
+
+	static inline const LoggerFunction<LogLevel::Trace> trace{ "Vulkan" };
+	static inline const LoggerFunction<LogLevel::Debug> debug{ "Vulkan" };
+	static inline const LoggerFunction<LogLevel::Info> info{ "Vulkan" };
+	static inline const LoggerFunction<LogLevel::Warning> warning{ "Vulkan" };
+	static inline const LoggerFunction<LogLevel::Error> error{ "Vulkan" };
+	static inline const LoggerFunction<LogLevel::Critical> critical{ "Vulkan" };
+
+};
+
+
+#define VKTRACE(...) LoggerVk::trace(__VA_ARGS__)
+#define VKDEBUG(...) LoggerVk::debug(__VA_ARGS__)
+#define VKINFO(...) LoggerVk::info(__VA_ARGS__)
+#define VKWARNING(...) LoggerVk::warning(__VA_ARGS__)
+#define VKERROR(...) LoggerVk::error(__VA_ARGS__)
+#define VKCRITICAL(...) LoggerVk::critical(__VA_ARGS__)
+
+}

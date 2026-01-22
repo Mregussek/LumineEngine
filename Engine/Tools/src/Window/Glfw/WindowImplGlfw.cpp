@@ -1,19 +1,16 @@
 
-module;
-
-#include "Types.h"
 #if LUMINE_WIN64
 	#define GLFW_EXPOSE_NATIVE_WIN32
 #endif
+#include "WindowImplGlfw.h"
+#include "LoggerTools.h"
+#include "Types.h"
+#include "Window/WindowEvent.h"
+#include "Filesystem/Path.h"
+
 #include <GLFW/glfw3.h>
 #include <GLFW/glfw3native.h>
 #include <stb_image.h>
-
-module WindowImplGlfw;
-
-import LoggerTools;
-import WindowEvent;
-import Path;
 
 
 namespace lumine
@@ -95,7 +92,7 @@ WindowImplGlfw::~WindowImplGlfw()
 }
 
 
-ErrorStatus WindowImplGlfw::Create(const WindowDescription& description)
+Expected<void> WindowImplGlfw::Create(const WindowDescription& description)
 {
 	LoggerTools::trace("Creating");
 	m_Desc = description;
@@ -105,9 +102,11 @@ ErrorStatus WindowImplGlfw::Create(const WindowDescription& description)
 	i32 initialized = glfwInit();
 	if (not initialized)
 	{
-		const char* msg{ "Cannot initialize glfw!" };
-		LoggerTools::critical("{}", msg);
-		return ErrorStatus::CREATE_FAILED;
+		LoggerTools::critical("{}", "Cannot initialize glfw!");
+		return std::unexpected(ErrorStatus{
+				 .code = ErrorCode::CREATE_FAILED,
+				 .message = "Cannot initialize glfw!"
+			});
 	}
 
 	glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
@@ -134,7 +133,6 @@ ErrorStatus WindowImplGlfw::Create(const WindowDescription& description)
 
 	m_Created = true;
 	LoggerTools::debug("Created, id: {} title: {} iconPath: {}", m_Desc.nameId, m_Desc.title, m_Desc.iconPath);
-	return ErrorStatus::OK;
 }
 
 
