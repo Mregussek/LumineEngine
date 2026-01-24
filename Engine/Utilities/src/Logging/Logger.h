@@ -8,20 +8,11 @@
 #include <utility>
 
 #include "Types.h"
+#include "Logging/Config.h"
 
 
 namespace lumine
 {
-
-enum class LogLevel : u8 {
-	Trace = 0,
-	Debug = 1,
-	Info = 2,
-	Warning = 3,
-	Error = 4,
-	Critical = 5
-};
-
 
 template<typename... Args>
 struct LogFormat
@@ -82,11 +73,14 @@ struct LoggerFunction
 	void operator()(LogFormat<std::type_identity_t<Args>...> fmt,
 					Args&&... args) const
 	{
-		Logger::log(std::to_underlying(Level),
-					m_LoggerName,
-					fmt.loc,
-					fmt.fmt,
-					std::forward<Args>(args)...);
+		if constexpr (IsLogLevelEnabled<Level>())
+		{
+			Logger::log(std::to_underlying(Level),
+						m_LoggerName,
+						fmt.loc,
+						fmt.fmt,
+						std::forward<Args>(args)...);
+		}
 	}
 };
 
