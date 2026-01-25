@@ -1,12 +1,6 @@
 
 function(LumineTools_Setup3rdparty)
 
-    # crosswindow
-    set(CROSSWINDOW_3RDPARTY_DIR 3rdparty/crosswindow)
-    set(CROSSWINDOW_INCLUDE_DIR_LUMINE ${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/crosswindow/src CACHE STRING "CrossWindow Lumine Include Dir")
-    add_subdirectory(${CROSSWINDOW_3RDPARTY_DIR})
-    message(STATUS "--- CROSSWINDOW_INCLUDE_DIR_LUMINE: ${CROSSWINDOW_INCLUDE_DIR_LUMINE}")
-
     # glfw
     set(GLFW_BUILD_DOCS OFF CACHE BOOL  "GLFW lib only")
     set(GLFW_INSTALL OFF CACHE BOOL  "GLFW lib only")

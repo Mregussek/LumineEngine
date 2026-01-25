@@ -21,7 +21,7 @@ public:
 
 public:
 
-    Expected< std::shared_ptr<IWindow> > BuildWindow(const WindowDescription& description) const;
+    Expected<std::shared_ptr<window::IWindow>> BuildWindow(const window::WindowDesc& desc) const;
 
 };
 

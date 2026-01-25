@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Types.h"
-#include "Window/IWindow.h"
+#include "Platform/Platform.h"
 
 
 namespace lumine::graphics
@@ -16,11 +16,12 @@ enum class EFormat
 
 struct GraphicsSpecification
 { 
+	platform::PlatformHandle windowHandle{};
 	u32 windowWidth{ 0 };
 	u32 windowHeight{ 0 };
-	WindowRawHandle windowRawHandle{};
-	EFormat swapchainFormat{ EFormat::R8G8B8A8_UNORM };
+
 	u32 swapchainBackBufferCount{ 3 };
+	EFormat swapchainFormat{ EFormat::R8G8B8A8_UNORM };
 };
 
 }

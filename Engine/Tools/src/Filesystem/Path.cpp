@@ -96,7 +96,7 @@ Expected<Path> Path::GetExecutableFilePath()
         {
             LoggerTools::error("Could not get hModule for WIN32 API during executable path retrieval!");
             return std::unexpected(ErrorStatus{
-                    .code = ErrorCode::NOT_FOUND,
+                    .code = ErrorCode::NotFound,
                     .message = "Could not get hModule for WIN32 API during executable path retrieval!"
                 });
         }
@@ -109,7 +109,7 @@ Expected<Path> Path::GetExecutableFilePath()
     {
         LoggerTools::critical("No supported platform!");
         return std::unexpected(ErrorStatus{
-                .code = ErrorCode::NO_SUPPORTED_PLATFORM,
+                .code = ErrorCode::NoSupportedPlatform,
                 .message = "No supported platform!"
             });
     }

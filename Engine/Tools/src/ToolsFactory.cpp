@@ -1,7 +1,6 @@
 #include "ToolsFactory.h"
 #include "LoggerTools.h"
-#include "Window/Cross/WindowImplCross.h"
-#include "Window/Glfw/WindowImplGlfw.h"
+#include "Window/Glfw/GlfwWindow.h"
 
 #include <memory>
 
@@ -33,15 +32,15 @@ void ToolsFactory::Close()
 }
 
 
-Expected< std::shared_ptr<IWindow> > ToolsFactory::BuildWindow(const WindowDescription& description) const
+Expected<std::shared_ptr<window::IWindow>> ToolsFactory::BuildWindow(const window::WindowDesc& desc) const
 {
-	auto pWindow = std::make_shared<WindowImplGlfw>();
-	Expected<void> result = pWindow->Create(description);
+	auto pWindow = std::make_shared<window::GlfwWindow>();
+	Expected<void> result = pWindow->Create(desc);
 	if (!result)
 	{
 		LoggerTools::error("Failed to create window: {}", result.error().message);
-		return std::unexpected(ErrorStatus{
-				.code = ErrorCode::CREATE_FAILED,
+		return Unexpected(ErrorStatus{
+				.code = ErrorCode::CreateFailed,
 				.message = result.error().message
 			});
 	}

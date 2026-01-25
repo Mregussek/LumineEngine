@@ -1,6 +1,6 @@
 #pragma once
 
-#include <string_view>
+#include <string>
 #include <expected>
 
 
@@ -40,17 +40,18 @@ static_assert(sizeof(i64) == 8);
 
 enum class ErrorCode : u8
 {
-    OK = 0,
-    NO_SUPPORTED_PLATFORM = 1,
-    CREATE_FAILED = 2,
-    NOT_FOUND = 3,
-    INVALID_PARAM = 4
+    Ok = 0,
+    NoSupportedPlatform,
+    CreateFailed,
+    LoadFailed,
+    NotFound,
+    InvalidParam
 };
 
 
 struct ErrorStatus {
     ErrorCode code;
-    std::string_view message;
+    std::string message;
 };
 
 

@@ -10,6 +10,8 @@
 #include <directx/d3dx12.h>
 #include <vector>
 
+#include "Platform/Platform.h"
+
 using Microsoft::WRL::ComPtr;
 
 
@@ -47,13 +49,15 @@ void DxSwapchain::Create(const GraphicsSpecification& specs,
 		.Flags = flags
 	};
 
+	const platform::WindowsHandle& windowHandle = std::get<platform::WindowsHandle>(specs.windowHandle);
+
 	ComPtr<IDXGISwapChain1> pSwapchain1{ nullptr };
-	HRESULT hr = pFactory->CreateSwapChainForHwnd(pCommandQueue.Get(), specs.windowRawHandle.hwnd, &swapchainDesc,
+	HRESULT hr = pFactory->CreateSwapChainForHwnd(pCommandQueue.Get(), windowHandle.hwnd, &swapchainDesc,
 		nullptr, nullptr, pSwapchain1.ReleaseAndGetAddressOf());
 	ThrowIfFailed(hr);
 
 	// Disable the Alt+Enter full-screen toggle feature. Switching to full-screen will be handled manually.
-	hr = pFactory->MakeWindowAssociation(specs.windowRawHandle.hwnd, DXGI_MWA_NO_ALT_ENTER);
+	hr = pFactory->MakeWindowAssociation(windowHandle.hwnd, DXGI_MWA_NO_ALT_ENTER);
 	ThrowIfFailed(hr);
 
 	hr = pSwapchain1.As(&m_pSwapchain);

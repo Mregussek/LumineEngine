@@ -27,7 +27,6 @@ target_link_libraries(LumineTools
     PUBLIC
         LumineUtilities
     PRIVATE
-        CrossWindow
         glfw
 )
 target_compile_features(LumineTools PUBLIC cxx_std_23)

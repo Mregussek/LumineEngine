@@ -9,6 +9,7 @@
 #include <iostream>
 
 using namespace lumine;
+using namespace lumine::window;
 using namespace lumine::graphics;
 
 
@@ -45,12 +46,12 @@ public:
 		}
 
 		Path iconPath({ "Media", "lumine.png" });
-		WindowDescription windowDesc{
-			.width = SandboxSettings.width,
-			.height = SandboxSettings.height,
+		WindowDesc windowDesc{
 			.nameId = "LumineSandboxID",
 			.title = "LumineSandbox",
 			.iconPath = iconPath,
+			.width = SandboxSettings.width,
+			.height = SandboxSettings.height,
 			.resizable = false,
 			.minimizable = false
 		};
@@ -72,11 +73,11 @@ public:
 		m_pGraphicsApi = std::move(*expectedGraphicsApi);
 
 		GraphicsSpecification graphicsSpecs{
+			.windowHandle = m_pWindow->GetPlatformHandle(),
 			.windowWidth = SandboxSettings.width,
 			.windowHeight = SandboxSettings.height,
-			.windowRawHandle = m_pWindow->GetRawHandle(),
-			.swapchainFormat = SandboxSettings.swapchainFormat,
 			.swapchainBackBufferCount = SandboxSettings.backBufferCount,
+			.swapchainFormat = SandboxSettings.swapchainFormat,
 		};
 		m_pGraphicsApi->Initialize(graphicsSpecs);
 		return true;
@@ -87,15 +88,17 @@ public:
 		bool isRunning = true;
 		while (isRunning)
 		{
-			m_pWindow->Update();
+			m_pWindow->PollEvents();
 
 			while (m_pWindow->HasPendingEvents())
 			{
 				WindowEvent windowEvent = m_pWindow->GetNextEvent();
 
-				if (windowEvent.IsClose())
+				switch(windowEvent.type)
 				{
+				case WindowEventType::Close:
 					isRunning = false;
+					break;
 				}
 			}
 

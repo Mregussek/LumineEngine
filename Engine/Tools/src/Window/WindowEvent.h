@@ -1,47 +1,37 @@
 #pragma once
 
+#include <variant>
+
 #include "Types.h"
 
 
-namespace lumine
+namespace lumine::window
 {
 
-enum class WindowEventType
+enum class WindowEventType : u8
 {
-	NONE, RESIZE, CLOSE
+	None,
+	Close,
+	Resize
 };
 
 
-struct ResizeWindowEventData
+struct ResizeEventData { u32 width, height; };
+struct MoveEventData { i32 x, y; };
+struct FocusEventData { bool gained; };
+
+
+struct WindowEvent
 {
-	u32 width{ 0 };
-	u32 height{ 0 };
-};
+    WindowEventType type;
+    u64 timestamp;
 
-
-struct EventData
-{
-	ResizeWindowEventData resizeData;
-};
-
-
-class WindowEvent
-{
-	friend class WindowImplCross;
-	friend class WindowImplGlfw;
-
-public:
-
-	bool IsResize() const;
-	ResizeWindowEventData GetResizeData() const;
-
-	bool IsClose() const;
-
-private:
-
-	EventData m_EventData;
-	WindowEventType m_Type{ WindowEventType::NONE };
-
+    std::variant<
+        std::monostate,
+        ResizeEventData,
+        MoveEventData,
+        FocusEventData
+    > data;
 };
 
 }

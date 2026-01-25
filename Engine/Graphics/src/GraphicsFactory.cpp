@@ -29,7 +29,7 @@ Expected< std::unique_ptr<IGraphicsBackend> > GraphicsFactory::CreateBackend(EBa
 			const char* msg = "DirectX12 is not supported on this platform.";
 			LoggerGraphics::error("{}", msg);
 			return std::unexpected(ErrorStatus{
-					.code = ErrorCode::CREATE_FAILED,
+					.code = ErrorCode::CreateFailed,
 					.message = msg
 				});
 		}
