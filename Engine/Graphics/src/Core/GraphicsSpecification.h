@@ -16,7 +16,7 @@ enum class EFormat
 
 struct GraphicsSpecification
 { 
-	platform::PlatformHandle windowHandle{};
+	platform::PlatformHandleVariant windowHandle{};
 	u32 windowWidth{ 0 };
 	u32 windowHeight{ 0 };
 

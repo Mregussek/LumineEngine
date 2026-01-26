@@ -45,7 +45,7 @@ public:
     virtual bool HasPendingEvents() const = 0;
     virtual WindowEvent GetNextEvent() = 0;
 
-    virtual platform::PlatformHandle GetPlatformHandle() const = 0;
+    virtual platform::PlatformHandleVariant GetPlatformHandle() const = 0;
     virtual platform::PlatformType GetPlatformType() const = 0;
 
 };

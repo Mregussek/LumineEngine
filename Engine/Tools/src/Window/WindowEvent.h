@@ -23,15 +23,15 @@ struct FocusEventData { bool gained; };
 
 struct WindowEvent
 {
-    WindowEventType type;
-    u64 timestamp;
+    WindowEventType type{ WindowEventType::None };
+    u64 timestamp{ 0 };
 
     std::variant<
         std::monostate,
         ResizeEventData,
         MoveEventData,
         FocusEventData
-    > data;
+    > data{};
 };
 
 }

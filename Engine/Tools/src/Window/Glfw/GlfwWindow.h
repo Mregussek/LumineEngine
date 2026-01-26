@@ -1,8 +1,5 @@
 #pragma once
 
-#include <GLFW/glfw3.h>
-#include <GLFW/glfw3native.h>
-
 #include <vector>
 #include <memory>
 
@@ -16,17 +13,11 @@ namespace lumine::window
 
 class GlfwWindow : public IWindow
 {
-
-	struct GLFWwindowDeleter
-	{
-		void operator()(GLFWwindow* pPointer)
-		{
-			glfwDestroyWindow(pPointer);
-		}
-	};
+	struct Impl;  // Forward declaration
 
 public:
 
+	explicit GlfwWindow();
 	~GlfwWindow();
 
 public:
@@ -37,6 +28,7 @@ public:
 
     [[nodiscard]] std::pair<u32, u32> GetSize() const override;
     [[nodiscard]] std::pair<i32, i32> GetPosition() const override;
+
     void SetSize(u32 width, u32 height) override;
     void SetPosition(i32 x, i32 y) override;
     void SetTitle(const std::string& title) override;
@@ -45,14 +37,14 @@ public:
 	[[nodiscard]] bool HasPendingEvents() const override;
 	[[nodiscard]] WindowEvent GetNextEvent() override;
 
-    [[nodiscard]] platform::PlatformHandle GetPlatformHandle() const override;
+    [[nodiscard]] platform::PlatformHandleVariant GetPlatformHandle() const override;
     [[nodiscard]] platform::PlatformType GetPlatformType() const override;
 
 private:
 
-	std::unique_ptr<GLFWwindow, GLFWwindowDeleter> m_pWindow{};
+    std::unique_ptr<Impl> m_pImpl;
 	std::vector<WindowEvent> m_Events{};
-	platform::PlatformHandle m_Platform{};
+	platform::PlatformHandleVariant m_PlatformHandle{};
 	platform::PlatformType m_PlatformType{};
 
 };

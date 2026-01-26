@@ -51,7 +51,7 @@ struct LinuxWaylandHandle
 };
 
 
-using PlatformHandle =
+using PlatformHandleVariant =
     std::variant<
         std::monostate,
         WindowsHandle,

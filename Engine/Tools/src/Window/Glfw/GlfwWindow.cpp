@@ -1,13 +1,13 @@
 
-#if LUMINE_WIN64
-	#define GLFW_EXPOSE_NATIVE_WIN32
-#endif
 #include "GlfwWindow.h"
 
 #include "LoggerTools.h"
 #include "Types.h"
 #include "Filesystem/Path.h"
 
+#if LUMINE_WIN64
+	#define GLFW_EXPOSE_NATIVE_WIN32
+#endif
 #include <GLFW/glfw3.h>
 #include <GLFW/glfw3native.h>
 #include <stb_image.h>
@@ -90,6 +90,25 @@ private:
 };
 
 
+struct GlfwWindow::Impl
+{
+    struct GLFWwindowDeleter
+    {
+        void operator()(GLFWwindow* pPointer)
+        {
+            if (pPointer) {
+                glfwDestroyWindow(pPointer);
+            }
+        }
+    };
+
+    std::unique_ptr<GLFWwindow, GLFWwindowDeleter> pWindow{};
+};
+
+
+GlfwWindow::GlfwWindow() = default;
+
+
 GlfwWindow::~GlfwWindow()
 {
 	Destroy();
@@ -99,6 +118,8 @@ GlfwWindow::~GlfwWindow()
 Expected<void> GlfwWindow::Create(const WindowDesc& desc)
 {
 	LoggerTools::trace("Creating");
+
+	m_pImpl = std::make_unique<Impl>();
 
 	glfwSetErrorCallback(ErrorCallback);
 
@@ -116,19 +137,19 @@ Expected<void> GlfwWindow::Create(const WindowDesc& desc)
 	glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
 	glfwWindowHint(GLFW_RESIZABLE, desc.resizable ? GLFW_TRUE : GLFW_FALSE);
 
-	m_pWindow = std::unique_ptr<GLFWwindow, GLFWwindowDeleter>(
+	m_pImpl->pWindow = std::unique_ptr<GLFWwindow, Impl::GLFWwindowDeleter>(
 		glfwCreateWindow(desc.width, desc.height, desc.title.c_str(), nullptr, nullptr)
 	);
 
 	if (Expected<std::unique_ptr<Icon>> pIcon = Icon::Load(desc.iconPath.c_str()); pIcon)
 	{
-		glfwSetWindowIcon(m_pWindow.get(), 1, (*pIcon)->GetData());
+		glfwSetWindowIcon(m_pImpl->pWindow.get(), 1, (*pIcon)->GetData());
 	}
 
 	if constexpr (LUMINE_WIN64)
 	{
-		m_Platform = platform::WindowsHandle{
-			.hwnd = glfwGetWin32Window(m_pWindow.get())
+		m_PlatformHandle = platform::WindowsHandle{
+			.hwnd = glfwGetWin32Window(m_pImpl->pWindow.get())
 		};
 		m_PlatformType = platform::PlatformType::Windows;
 	}
@@ -158,7 +179,7 @@ void GlfwWindow::Destroy()
 	LoggerTools::trace("Destroying");
 
 	Close();
-	m_pWindow.reset();
+	m_pImpl->pWindow.reset();
 	m_Events.clear();
 	m_Events.shrink_to_fit();
 	glfwTerminate();
@@ -169,38 +190,76 @@ void GlfwWindow::Destroy()
 
 void GlfwWindow::Close()
 {
-	glfwSetWindowShouldClose(m_pWindow.get(), GLFW_TRUE);
+	if (m_pImpl and m_pImpl->pWindow)
+	{
+		glfwSetWindowShouldClose(m_pImpl->pWindow.get(), GLFW_TRUE);
+	}
 	LoggerTools::trace("Closed");
 }
 
 
 std::pair<u32, u32> GlfwWindow::GetSize() const
 {
-	return {0, 0};
+	if (not m_pImpl or not m_pImpl->pWindow)
+	{
+		return { 0, 0 };
+	}
+
+	i32 width{ 0 }, height{ 0 };
+	glfwGetWindowSize(m_pImpl->pWindow.get(), &width, &height);
+	return {static_cast<u32>(width), static_cast<u32>(height)};
 }
 
 
 std::pair<i32, i32> GlfwWindow::GetPosition() const
 {
-	return {0, 0};
+	if (not m_pImpl or not m_pImpl->pWindow)
+	{
+		return { 0, 0 };
+	}
+
+	i32 xPos{ 0 }, yPos{ 0 };
+	glfwGetWindowPos(m_pImpl->pWindow.get(), &xPos, &yPos);
+	return {xPos, yPos};
 }
 
 
 void GlfwWindow::SetSize(u32 width, u32 height)
 {
+	if (not m_pImpl or not m_pImpl->pWindow)
+	{
+		LoggerTools::warning("Cannot set size: Window not initialized");
+		return;
+	}
 
+	glfwSetWindowSize(m_pImpl->pWindow.get(), static_cast<i32>(width), static_cast<i32>(height));
+	LoggerTools::trace("Window size set to {}x{}", width, height);
 }
 
 
 void GlfwWindow::SetPosition(i32 x, i32 y)
 {
+	if (not m_pImpl or not m_pImpl->pWindow)
+	{
+		LoggerTools::warning("Cannot set position: Window not initialized");
+		return;
+	}
 
+	glfwSetWindowPos(m_pImpl->pWindow.get(), x, y);
+	LoggerTools::trace("Window position set to ({}, {})", x, y);
 }
 
 
 void GlfwWindow::SetTitle(const std::string& title)
 {
+	if (not m_pImpl or not m_pImpl->pWindow)
+	{
+		LoggerTools::warning("Cannot set title: Window not initialized");
+		return;
+	}
 
+	glfwSetWindowTitle(m_pImpl->pWindow.get(), title.c_str());
+	LoggerTools::trace("Window title set to: {}", title);
 }
 
 
@@ -208,7 +267,7 @@ void GlfwWindow::PollEvents()
 {
 	glfwPollEvents();
 
-	if (glfwWindowShouldClose(m_pWindow.get()))
+	if (glfwWindowShouldClose(m_pImpl->pWindow.get()))
 	{
 		WindowEvent& event = m_Events.emplace_back();
 		event.type = WindowEventType::Close;
@@ -230,9 +289,9 @@ WindowEvent GlfwWindow::GetNextEvent()
 }
 
 
-platform::PlatformHandle GlfwWindow::GetPlatformHandle() const
+platform::PlatformHandleVariant GlfwWindow::GetPlatformHandle() const
 {
-	return m_Platform;
+	return m_PlatformHandle;
 }
 
 
