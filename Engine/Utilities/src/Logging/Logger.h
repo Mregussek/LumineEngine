@@ -34,9 +34,6 @@ struct LogFormat
 
 class Logger
 {
-	template<LogLevel>
-	friend struct LoggerFunction;
-
 public:
 
 	static void create(const char* loggerName);
