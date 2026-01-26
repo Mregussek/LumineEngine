@@ -1,4 +1,4 @@
-#include "Filesystem/Path.h"
+#include "Path.h"
 #include "LoggerTools.h"
 
 #if LUMINE_WIN64
@@ -11,138 +11,118 @@
 #include <filesystem>
 
 
-namespace lumine
+namespace lumine::vfs
 {
 
-Path::Path(const char* initPath) :
-    m_Handle(initPath)
-{ }
-
-
-Path::Path(std::initializer_list<const char*> appendElems)
+Path::Path(PathDomain domain, const std::string& relative)
 {
-    Append(*this, appendElems);
 }
 
 
-Path::Path(Path initPath, const char* appendElem)
+Path::Path(const std::filesystem::path& absolute)
 {
-    initPath.Append(appendElem);
-    m_Handle = initPath.m_Handle;
+}
+
+const std::filesystem::path& Path::GetAbsolute() const
+{
+    return m_Absolute;
 }
 
 
-Path::Path(Path initPath, std::initializer_list<const char*> appendElems)
+const std::string& Path::GetRelative() const
 {
-    initPath.Append(appendElems);
-    m_Handle = initPath.m_Handle;
+    return m_Relative;
 }
 
 
-bool Path::Exists() const
+PathDomain Path::GetDomain() const
 {
-    return Exists(*this);
+    return m_Domain;
 }
 
 
-bool Path::Exists(const Path& path)
+std::string Path::GetFilename() const
 {
-    return std::filesystem::exists(path.m_Handle);
+    return "";
 }
 
 
-bool Path::Exists(const char* path)
+std::string Path::GetExtension() const
 {
-    return std::filesystem::exists(path);
+    return "";
 }
 
 
-void Path::Append(const char* appendElem)
+Path Path::Append(const std::string& append) const
 {
-    Append(*this, appendElem);
+    return Path{};
 }
 
 
-void Path::Append(std::initializer_list<const char*> appendElems)
+bool Path::Compare(const Path& other) const
 {
-    Append(*this, appendElems);
+    return false;
 }
 
 
-void Path::Append(Path& current, const char* appendElem)
+Path Path::operator/(const std::string& append) const
 {
-    current.m_Handle /= std::filesystem::path(appendElem);
+    return Append(append);
 }
 
 
-void Path::Append(Path& current, std::initializer_list<const char*> appendElems)
-{
-    std::ranges::for_each(appendElems, [&current](const char* appendElem)
-        {
-            Append(current, appendElem);
-        });
+bool Path::operator==(const Path& other)
+{   return Compare(other);
+
 }
 
 
-Expected<Path> Path::GetExecutableFilePath()
+std::string Path::ToString() const
 {
-    if constexpr (LUMINE_WIN64)
-    {
-        char ownPath[MAX_PATH];
+    return "";
+}
 
-        // When NULL is passed to GetModuleHandle, the handle of the exe itself is returned
-        HMODULE hModule = GetModuleHandle(nullptr);
-        if (not hModule)
-        {
-            LoggerTools::error("Could not get hModule for WIN32 API during executable path retrieval!");
-            return std::unexpected(ErrorStatus{
-                    .code = ErrorCode::NotFound,
-                    .message = "Could not get hModule for WIN32 API during executable path retrieval!"
-                });
-        }
 
-        // Use GetModuleFileName() with module handle to get the path
-        GetModuleFileName(hModule, ownPath, sizeof(ownPath));
-        return Path{ ownPath };
+const char* Path::c_str() const
+{
+    return "";
+}
+
+
+void Path::Normalize()
+{
+    std::string result(m_Relative);
+    std::replace(result.begin(), result.end(), '\\', '/');
+
+    auto new_end = std::unique(result.begin(), result.end(),
+        [](char a, char b) { return a == '/' && b == '/'; });
+    result.erase(new_end, result.end());
+
+#ifdef LUMINE_WIN64
+    // Optional: lowercase for case-insensitive matching, useful on Windows, may cause issues on Linux
+    std::transform(result.begin(), result.end(), result.begin(), ::tolower);
+#endif
+
+    m_Relative = result;
+}
+
+
+static constexpr uint64_t ComputeHash(std::string_view str) noexcept {
+    // FNV-1a 64-bit
+    uint64_t hash = 14695981039346656037ULL;
+    for (char c : str) {
+        hash ^= static_cast<uint64_t>(c);
+        hash *= 1099511628211ULL;
     }
-    else
-    {
-        LoggerTools::critical("No supported platform!");
-        return std::unexpected(ErrorStatus{
-                .code = ErrorCode::NoSupportedPlatform,
-                .message = "No supported platform!"
-            });
+    return hash;
+}
+
+
+constexpr uint64_t Path::Hash() const noexcept {
+    if (m_Hash == 0) [[unlikely]] {
+        m_Hash = ComputeHash(m_Relative);
     }
-}
-
-
-Expected<Path> Path::GetExecutablePath()
-{
-    auto expectedFilePath = GetExecutableFilePath();
-    if (not expectedFilePath)
-    {
-        return std::unexpected(expectedFilePath.error());
-	}
-    expectedFilePath->m_Handle = expectedFilePath->m_Handle.parent_path();
-    return *expectedFilePath;
-}
-
-
-Path Path::GetCurrentDir()
-{
-    return Path(std::filesystem::current_path().string().c_str());
-}
-
-
-std::string Path::GetString() const
-{
-    return m_Handle.string();
-}
-
-
-Path::operator std::string() const
-{
-    return GetString();
+    return m_Hash;
 }
 
 }

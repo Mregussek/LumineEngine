@@ -7,40 +7,64 @@
 #include "Types.h"
 
 
-namespace lumine
+namespace lumine::vfs
 {
+
+enum class PathDomain {
+	None,       // Invalid
+    Assets,     // Read-only: textures, models, shaders
+    Shaders,    // May need runtime compilation
+    Cache,      // Generated thumbnails, compiled shaders
+    UserData,   // Save files, settings
+    Temp,       // Temporary files
+    Absolute,   // Direct filesystem access
+};
+
 
 class Path
 {
 public:
 
-	explicit Path(const char* initPath);
-	explicit Path(std::initializer_list<const char*> appendElems);
-	explicit Path(Path initPath, const char* appendElem);
-	explicit Path(Path initPath, std::initializer_list<const char*> appendElems);
+	explicit Path() = default;
+    explicit Path(PathDomain domain, const std::string& relative);
+	explicit Path(const std::filesystem::path& absolute);
 
-	void Append(const char* appendElem);
-	void Append(std::initializer_list<const char*> appendElems);
+    [[nodiscard]] const std::filesystem::path& GetAbsolute() const;
+    [[nodiscard]] const std::string& GetRelative() const;
+	[[nodiscard]] PathDomain GetDomain() const;
 
-	static void Append(Path& current, const char* appendElem);
-	static void Append(Path& current, std::initializer_list<const char*> appendElems);
+    [[nodiscard]] std::string GetFilename() const;
+    [[nodiscard]] std::string GetExtension() const;
 
-	[[nodiscard]] bool Exists() const;
-	[[nodiscard]] static bool Exists(const Path& path);
-	[[nodiscard]] static bool Exists(const char* path);
+    Path Append(const std::string& append) const;
+	[[nodiscard]] bool Compare(const Path& other) const;
 
-	[[nodiscard]] static Expected<Path> GetExecutableFilePath();
-	[[nodiscard]] static Expected<Path> GetExecutablePath();
+    Path operator/(const std::string& append) const;
+    bool operator==(const Path& other);
 
-	[[nodiscard]] static Path GetCurrentDir();
+    std::string ToString() const;
+    const char* c_str() const;
 
-	[[nodiscard]] std::string GetString() const;
-	operator std::string() const;
+    void Normalize();
+
+    [[nodiscard]] constexpr uint64_t Hash() const noexcept;
 
 private:
 
-	std::filesystem::path m_Handle{};
+	std::filesystem::path m_Absolute{};
+	std::string m_Relative{}; // Relative to domain base path
+    mutable uint64_t m_Hash{ 0 };
+	PathDomain m_Domain{ PathDomain::None };
 
 };
 
 }
+
+
+// Enable use in unordered containers
+template<>
+struct std::hash<lumine::vfs::Path> {
+    size_t operator()(const lumine::vfs::Path& path) const noexcept {
+        return path.Hash();
+    }
+};
