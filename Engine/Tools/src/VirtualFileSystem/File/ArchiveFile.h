@@ -6,7 +6,7 @@
 namespace lumine::vfs
 {
 
-class PhysicalFile : public IFile
+class ArchiveFile final : public IFile
 {
 
 };

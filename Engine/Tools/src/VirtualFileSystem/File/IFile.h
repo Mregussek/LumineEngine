@@ -22,19 +22,16 @@ public:
     [[nodiscard]] virtual bool IsWritable() const noexcept = 0;
 
     template<typename T>
-    requires std::is_trivially_copyable_v<T>
+        requires std::is_trivially_copyable_v<T>
     size_t Read(T& value) {
         return Read(&value, sizeof(T));
     }
 
     template<typename T>
-    requires std::is_trivially_copyable_v<T>
+        requires std::is_trivially_copyable_v<T>
     size_t Write(const T& value) {
         return Write(&value, sizeof(T));
     }
-
-    [[nodiscard]] std::vector<u8> ReadAll();
-    [[nodiscard]] std::string ReadString();
 
 };
 

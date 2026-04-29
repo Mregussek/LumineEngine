@@ -3,7 +3,7 @@
 #if LUMINE_WIN64
 	#include <Windows.h>
 #else
-	#error "Unsupported platform!"
+    #error "Unsupported platform for Platform.h"
 #endif
 
 #include <variant>
@@ -58,6 +58,9 @@ using PlatformHandleVariant =
         LinuxX11Handle,
         LinuxWaylandHandle
     >;
+
+
+ErrorCode GetLastError();
 
 
 }

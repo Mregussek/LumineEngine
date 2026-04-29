@@ -22,7 +22,7 @@ public:
 
 public:
 
-	Expected<void> Create(const WindowDesc& desc) override;
+	Result Create(const WindowDesc& desc) override;
 	void Destroy() override;
 	void Close() override;
 

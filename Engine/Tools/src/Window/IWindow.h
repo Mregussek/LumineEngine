@@ -12,9 +12,9 @@ namespace lumine::window
 
 struct WindowDesc
 {
-	std::string nameId{ "" };
-	std::string title{ "" };
-	std::string iconPath{ "" };
+	const char* nameId{};
+	const char* title{};
+	const char* iconPath{};
 
 	u32 width{ 1600 };
 	u32 height{ 900 };
@@ -31,7 +31,7 @@ public:
 
 public:
 
-	virtual Expected<void> Create(const WindowDesc& desc) = 0;
+	virtual Result Create(const WindowDesc& desc) = 0;
 	virtual void Destroy() = 0;
 	virtual void Close() = 0;
 

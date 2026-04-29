@@ -1,13 +1,14 @@
 #pragma once
 
+#include <unordered_map>
+
 #include "Types.h"
-#include "FTypes.h"
 
 
 namespace lumine::vfs
 {
 
-class VirtualFileSystem {
+class VirtualFileSystem final {
 public:
 
     void Mount(PathDomain domain, std::filesystem::path physicalPath);

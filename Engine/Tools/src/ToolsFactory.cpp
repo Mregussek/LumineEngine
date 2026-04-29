@@ -35,14 +35,11 @@ void ToolsFactory::Close()
 Expected<std::shared_ptr<window::IWindow>> ToolsFactory::BuildWindow(const window::WindowDesc& desc) const
 {
 	auto pWindow = std::make_shared<window::GlfwWindow>();
-	Expected<void> result = pWindow->Create(desc);
+	Result result = pWindow->Create(desc);
 	if (!result)
 	{
 		LoggerTools::error("Failed to create window: {}", result.error().message);
-		return Unexpected(ErrorStatus{
-				.code = ErrorCode::CreateFailed,
-				.message = result.error().message
-			});
+		return Unexpected(ErrorCode::CreateFailed);
 	}
 	return pWindow;
 }

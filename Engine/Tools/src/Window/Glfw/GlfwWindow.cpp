@@ -43,20 +43,14 @@ public:
 		if (not Path::Exists(Path{ path }))
 		{
 			LoggerTools::error("Icon path does not exist: {}", path);
-			return Unexpected{ErrorStatus{
-				.code = ErrorCode::NotFound,
-				.message = "Icon path does not exist"
-			}};
+			return Unexpected{ ErrorCode::FileNotFound };
 		}
 
 		i32 width{ 0 }, height{ 0 };
 		pIcon->m_pPixels = stbi_load(path, &width, &height, nullptr, 4);
 		if (not pIcon->m_pPixels) {
 			LoggerTools::error("Failed to load window icon! path: {} width {} height {}", path, width, height);
-			return Unexpected{ErrorStatus{
-				.code = ErrorCode::LoadFailed,
-				.message = "Failed to load window icon!"
-			}};
+			return Unexpected{ ErrorCode::LoadFailed };
 		}
 
 		pIcon->m_GlfwImage.width = width;
@@ -115,7 +109,7 @@ GlfwWindow::~GlfwWindow()
 }
 
 
-Expected<void> GlfwWindow::Create(const WindowDesc& desc)
+Result GlfwWindow::Create(const WindowDesc& desc)
 {
 	LoggerTools::trace("Creating");
 
@@ -128,20 +122,17 @@ Expected<void> GlfwWindow::Create(const WindowDesc& desc)
 	{
 		const char* errorMsg{ "Cannot initialize glfw!" };
 		LoggerTools::critical("{}", errorMsg);
-		return Unexpected(ErrorStatus{
-				.code = ErrorCode::CreateFailed,
-				.message = errorMsg
-			});
+		return Unexpected{ ErrorCode::CreateFailed };
 	}
 
 	glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
 	glfwWindowHint(GLFW_RESIZABLE, desc.resizable ? GLFW_TRUE : GLFW_FALSE);
 
 	m_pImpl->pWindow = std::unique_ptr<GLFWwindow, Impl::GLFWwindowDeleter>(
-		glfwCreateWindow(desc.width, desc.height, desc.title.c_str(), nullptr, nullptr)
+		glfwCreateWindow(desc.width, desc.height, desc.title, nullptr, nullptr)
 	);
 
-	if (Expected<std::unique_ptr<Icon>> pIcon = Icon::Load(desc.iconPath.c_str()); pIcon)
+	if (Expected<std::unique_ptr<Icon>> pIcon = Icon::Load(desc.iconPath); pIcon)
 	{
 		glfwSetWindowIcon(m_pImpl->pWindow.get(), 1, (*pIcon)->GetData());
 	}
@@ -155,10 +146,7 @@ Expected<void> GlfwWindow::Create(const WindowDesc& desc)
 	}
 	else
 	{
-		return Unexpected(ErrorStatus{
-			.code = ErrorCode::NoSupportedPlatform,
-			.message = "No supported platform!"
-		});
+		return Unexpected{ ErrorCode::NoSupportedPlatform };
 	}
 
 	// glfwSetCursorPosCallback(m_pWindow.get(), CursorPosCallback);

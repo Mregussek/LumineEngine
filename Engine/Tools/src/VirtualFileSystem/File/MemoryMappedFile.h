@@ -6,7 +6,7 @@
 namespace lumine::vfs
 {
 
-class MemoryMappedFile : public IFile {
+class MemoryMappedFile final : public IFile {
 public:
     explicit MemoryMappedFile(const Path& path, AccessMode mode = AccessMode::Read);
     

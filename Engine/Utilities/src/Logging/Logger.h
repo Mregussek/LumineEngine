@@ -14,24 +14,6 @@
 namespace lumine
 {
 
-template<typename... Args>
-struct LogFormat
-{
-	std::format_string<Args...> fmt;
-	std::source_location loc;
-
-	template<typename S>
-		requires std::convertible_to<const S&, std::format_string<Args...>>
-	consteval LogFormat(
-		const S& s,
-		std::source_location loc = std::source_location::current()
-	)
-		: fmt{ s }, loc{ loc }
-	{
-	}
-};
-
-
 class Logger
 {
 public:
@@ -61,21 +43,23 @@ struct LoggerFunction
 {
 	std::string_view m_LoggerName = "Default";
 
-	constexpr LoggerFunction(std::string_view loggerName)
+	constexpr LoggerFunction(std::string_view loggerName) noexcept
 		: m_LoggerName{ loggerName }
 	{
 	}
 
-	template<typename... Args>
-	void operator()(LogFormat<std::type_identity_t<Args>...> fmt,
+	template<typename S, typename... Args>
+		requires std::convertible_to<const S&, std::format_string<Args...>>
+	void operator()(const S& s,
+					std::source_location loc = std::source_location::current(),
 					Args&&... args) const
 	{
 		if constexpr (IsLogLevelEnabled<Level>())
 		{
 			Logger::log(std::to_underlying(Level),
 						m_LoggerName,
-						fmt.loc,
-						fmt.fmt,
+						loc,
+						s,
 						std::forward<Args>(args)...);
 		}
 	}

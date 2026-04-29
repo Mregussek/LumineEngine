@@ -1,6 +1,5 @@
 #pragma once
 
-#include <string>
 #include <expected>
 
 
@@ -41,24 +40,53 @@ static_assert(sizeof(i64) == 8);
 enum class ErrorCode : u8
 {
     Ok = 0,
+
+    // General
+    InvalidParam,
+
+    // Platform Operations
     NoSupportedPlatform,
     CreateFailed,
     LoadFailed,
-    NotFound,
-    InvalidParam
+
+    // File Operations
+    FileNotFound,
+    AccessDenied,
+    InvalidPath,
+    IOError,
+    ArchiveCorrupted
 };
 
 
-struct ErrorStatus {
-    ErrorCode code;
-    std::string message;
-};
-
+using Result = std::expected<void, ErrorCode>;
 
 template<typename T>
-using Expected = std::expected<T, ErrorStatus>;
+using Expected = std::expected<T, ErrorCode>;
+
+using Unexpected = std::unexpected<ErrorCode>;
 
 
-using Unexpected = std::unexpected<ErrorStatus>;
+enum class AccessMode : u8 {
+    None        = 0b00,
+    Read        = 0b01,
+    Write       = 0b10,
+    ReadWrite   = 0b11
+};
+
+
+[[nodiscard]] constexpr bool IsReadMode(AccessMode mode) noexcept;
+
+[[nodiscard]] constexpr bool IsWriteMode(AccessMode mode) noexcept;
+
+
+static_assert(sizeof(AccessMode) == 1);
+static_assert(IsReadMode(AccessMode::Read));
+static_assert(IsReadMode(AccessMode::ReadWrite));
+static_assert(not IsReadMode(AccessMode::Write));
+static_assert(not IsReadMode(AccessMode::None));
+static_assert(IsWriteMode(AccessMode::Write));
+static_assert(IsWriteMode(AccessMode::ReadWrite));
+static_assert(not IsWriteMode(AccessMode::Read));
+static_assert(not IsWriteMode(AccessMode::None));
 
 }
